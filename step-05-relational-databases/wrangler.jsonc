@@ -1,0 +1,16 @@
+{
+  "compatibility_date": "2026-12-03",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "learn-mcp-step-05-auth",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "main": "src/index.ts",
+  "name": "learn-mcp-step-05",
+  "alias": {
+    "zod/v4": "zod"
+  }
+}

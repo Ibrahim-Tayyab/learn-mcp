@@ -1,0 +1,34 @@
+{
+  "dependencies": {
+    "@better-auth/cimd": "^1.7.29",
+    "@better-auth/mcp": "^1.7.29",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "agents": "latest",
+    "better-auth": "^1.7.29",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
+    "zod": "^4.0.0"
+  },
+  "description": "Step 05 — Sales data on Neon Postgres (3NF), read-only tools, D1 auth, org-scoped.",
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "latest",
+    "@types/node": "latest",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "jose": "^6.2.19",
+    "typescript": "^7.0.0",
+    "vitest": "latest",
+    "wrangler": "^4.0.0"
+  },
+  "name": "learn-mcp-step-05",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "typecheck": "wrangler types && tsc",
+    "db:migrate": "node scripts/migrate.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

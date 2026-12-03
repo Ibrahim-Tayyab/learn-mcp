@@ -1,0 +1,9 @@
+# Copy to .dev.vars and fill in real local values. Never commit .dev.vars.
+# Generate a secret with: npx auth secret   (or: openssl rand -hex 32)
+BETTER_AUTH_SECRET=your-long-random-secret-here
+BETTER_AUTH_URL=http://localhost:8792
+# Neon Postgres (business database). Set after creating the Neon project
+# and the step-05 branch; also set as a Wrangler secret when deployed:
+#   wrangler secret put NEON_URL
+# Never commit a real connection string.
+NEON_URL=postgresql://<user>:<password>@<host>/<database>?sslmode=require
