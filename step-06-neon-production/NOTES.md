@@ -452,9 +452,14 @@ npm run deploy      # needs `wrangler login` (Cloudflare account) — not done y
   (`claude.png` / `chatgpt.png`) — need live client sessions
   (parent browser tasks); the live URL and a working OAuth flow
   are ready for them.
-- **NOT committed, NOT tagged yet.** The whole
-  `step-06-neon-production/` folder is untracked. Commit + tag
-  `step-06-done` now that the live verification above passes.
+- **Committed, tagged and pushed 2026-12-04 ~03:20 PKT:**
+  commit `47befa7` ("step-06: production data tools on Neon
+  (Hyperdrive, RLS, writes), verified live against real Neon +
+  deployed Worker", 42 files), tag `step-06-done`, pushed to the
+  Jackkaha fork branch `staging/main` via the GitHub REST
+  git-database API (reusable script
+  `~/workspace/hackathon-mcp/push_step.py`); fork main untouched
+  at 2201172, verified live via `git ls-remote`.
 
 ## Reflection
 
