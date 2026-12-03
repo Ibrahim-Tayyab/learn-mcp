@@ -1,0 +1,33 @@
+{
+	"compatibility_date": "2026-12-03",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_id": "347533df-cd2d-4ff7-95b8-5fb0b3ae061e",
+			"database_name": "learn-mcp-step-06-auth",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Hyperdrive: config 2df240733e5b4e638d0026792ba45169, created live
+	// 2026-12-04 against the step-06 Neon branch, query caching OFF
+	// (a cache that cannot see app.tenant_id could hand one company
+	// another's rows), connecting as stockroom_connector (migration 004).
+	// BETTER_AUTH_URL must be the live worker URL: without it the
+	// discovery documents advertise http://localhost as the resource
+	// and authorization server, which no remote client (Claude,
+	// ChatGPT) can reach. Found during live verification 2026-12-04.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-06.caruseibu.workers.dev"
+	},
+	"main": "src/index.ts",
+	"name": "learn-mcp-step-06",
+	"alias": {
+		"zod/v4": "zod"
+	},
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "2df240733e5b4e638d0026792ba45169"
+		}
+	]
+}
