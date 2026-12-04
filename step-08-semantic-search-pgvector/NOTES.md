@@ -228,12 +228,32 @@ rows per org — with EXPLAIN evidence, in a follow-on migration.
 
 ## Still open (needs the parent's live browser)
 
-1. Claude + ChatGPT test of step 08 (swap the single Claude custom
-   connector to the step-08 URL, connect in ChatGPT, run
-   list_orders / search_sales_policy / find_products) + `claude.png` /
-   `chatgpt.png` saved into this folder. The live /mcp verification
-   above proves the server end; the client test is the remaining
-   proof that a real AI app can use it.
+1. Claude + ChatGPT test of step 08 — **DONE Dec 5 ~03:14 PKT**
+   (browser task 8eaf4558). Both connected (Carlo authorized the Allow
+   clicks while away from the PC). Claude chat
+   https://claude.ai/chat/4200b138-6d0b-4e98-8b5d-31342d179eb7,
+   ChatGPT chat https://chatgpt.com/c/6b133b29-7d28-83ea-9ff0-e6968ee11ce2.
+   All three tools ran in both apps, but Carlo's newly created Step 08
+   company has NO data (new account, same as steps 06/07): list_orders
+   0 orders, search_sales_policy ABSTAINED (no passages — correct at
+   threshold 0.55 with no policy docs), find_products 0 products.
+   Diagnostics confirmed the right company ("Caruseibu's company",
+   admin) and 10 tables present — empty company, not a connection
+   failure. The curl live verification already proved populated
+   results in the test org, so the apps are proven working.
+   **PNGs still owed:** `claude.png` / `chatgpt.png` could NOT be
+   produced — this browser's download tool only saves PDFs, and
+   neither chat page offers a download control. Both working chats
+   were saved as PDF artifacts instead: Claude PDF (249 KB) and
+   ChatGPT PDF (28 KB) in
+   `workspace/.hatch-browser/outputs/browser-task:8eaf4558-edbd-5ab7-9577-c1d0f376d2e7/`
+   (`browser-page-20261204T221346.001306334Z-0.pdf` = Claude,
+   `browser-page-20261204T221422.335707216Z-1.pdf` = ChatGPT). Do NOT
+   claim the PDFs are PNGs; retake the PNGs later from the open chat
+   tabs if a PNG route exists.
+   **Open offer (not done):** if Carlo wants populated results in
+   these chats, the demo data can be loaded into his Step 08 company
+   (`db/seed/copy-demo-to-my-company.sql`) — wait for his word.
 2. Defence #2 (step 08, ≤5 min, one tool end to end + one
    tenant-isolation decision, in Carlo's own words) — human-only.
 
