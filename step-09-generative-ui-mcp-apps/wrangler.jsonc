@@ -1,0 +1,51 @@
+{
+	"compatibility_date": "2026-12-04",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_id": "304c739f-4cdb-40c2-854a-f6d5e91594fc",
+			"database_name": "learn-mcp-step-09-auth",
+			"migrations_dir": "migrations"
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SETTINGS",
+			"id": "3877cd816f244eb4a2c398e712ab1ce6"
+		}
+	],
+	// Workers AI binding for the bge-m3 embeddings model (carried from
+	// Step 08). The Worker reaches Workers AI only through this binding
+	// — no API token in the Worker, no fetch to an AI endpoint from
+	// tool code. The local embed script (scripts/embed.mjs) uses a
+	// separate WORKERS_AI_API_TOKEN from a git-ignored file, never
+	// this binding.
+	"ai": {
+		"binding": "AI"
+	},
+	// Hyperdrive config learn-mcp-step-09 (query caching OFF, in front
+	// of the step-09 Neon branch, connecting as stockroom_connector),
+	// created live Dec 5 2026: id a617fb50bd3c4b749ef1f021a753acb5.
+	// No enterprise config for step 09: one config per database, and
+	// there is no step-09 enterprise database (the dedicated-tier test
+	// skips without it, as in step 08). The Worker reaches Neon only
+	// through Hyperdrive and holds no connection string.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "a617fb50bd3c4b749ef1f021a753acb5"
+		}
+	],
+	// BETTER_AUTH_URL must be the live worker URL: without it the
+	// discovery documents advertise http://localhost as the resource
+	// and authorization server, which no remote client (Claude,
+	// ChatGPT) can reach. Found during step-06 live verification.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-09.caruseibu.workers.dev"
+	},
+	"main": "src/index.ts",
+	"name": "learn-mcp-step-09",
+	"alias": {
+		"zod/v4": "zod"
+	}
+}
