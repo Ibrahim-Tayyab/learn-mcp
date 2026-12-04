@@ -1,0 +1,48 @@
+{
+	"compatibility_date": "2026-12-03",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_id": "f2c334a3-b7ef-4063-864d-c4f3bf7e6531",
+			"database_name": "learn-mcp-step-07-auth",
+			"migrations_dir": "migrations"
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SETTINGS",
+			"id": "46c461ccb5894bf180b4a6e09dde6ed1"
+		}
+	],
+	// Hyperdrive: config d0d33d05a4534b4d98fa4adad9732af1 (learn-mcp-step-07,
+	// step-07 Neon branch) and 33d78c0c543e4efc8b5dbd759e1bc770
+	// (learn-mcp-step-07-enterprise, step-07-enterprise branch), both
+	// created live 2026-12-04, query caching OFF (a cache that cannot
+	// see app.tenant_id could hand one company another's rows), both
+	// connecting as stockroom_connector (migration 004). The enterprise
+	// config is bound as HYPERDRIVE_ENTERPRISE — the binding name a
+	// tenants.database_binding stores. The Worker reaches Neon only
+	// through Hyperdrive and holds no connection string.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "d0d33d05a4534b4d98fa4adad9732af1"
+		},
+		{
+			"binding": "HYPERDRIVE_ENTERPRISE",
+			"id": "33d78c0c543e4efc8b5dbd759e1bc770"
+		}
+	],
+	// BETTER_AUTH_URL must be the live worker URL: without it the
+	// discovery documents advertise http://localhost as the resource
+	// and authorization server, which no remote client (Claude,
+	// ChatGPT) can reach. Found during step-06 live verification.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-07.caruseibu.workers.dev"
+	},
+	"main": "src/index.ts",
+	"name": "learn-mcp-step-07",
+	"alias": {
+		"zod/v4": "zod"
+	}
+}
