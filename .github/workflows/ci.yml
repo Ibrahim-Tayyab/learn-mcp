@@ -1,18 +1,36 @@
-# Step 17 CI — tests, eval validation and the architecture check.
+# Step 17 + 18 CI — tests, eval validation, the architecture check,
+# and (step 18) the deploy pipeline: push → tests → deploy to staging
+# → manual approval → prod.
 #
-# Runs on every push to the staging branch. It is deliberately $0 and
-# secret-free: no Neon database, no Anthropic key, no Cloudflare
-# account. The tests that need a real database skip themselves when
-# NEON_TEST_URL is absent (their offline blocks still run and assert
-# the clean "not configured" failure); `npm run evals` runs only its
-# keyless validation part without ANTHROPIC_API_KEY; the architecture
-# check is a shell script. The keyed runs — the full test suite against
-# the step-17 Neon branch, the Claude choice-only eval, the read-only
-# live run, the retrieval eval and the deployed /mcp verify — are done
-# by hand before tagging a step (see NOTES.md) and are not in CI.
+# The test jobs are deliberately $0 and secret-free: no Neon database,
+# no Anthropic key, no Cloudflare account. The tests that need a real
+# database skip themselves when NEON_TEST_URL is absent (their offline
+# blocks still run and assert the clean "not configured" failure);
+# `npm run evals` runs only its keyless validation part without
+# ANTHROPIC_API_KEY; the architecture check is a shell script. The
+# keyed runs — the full test suite against the step's Neon branch, the
+# Claude choice-only eval, the read-only live run, the retrieval eval
+# and the deployed /mcp verify — are done by hand before tagging a step
+# (see each step's NOTES.md) and are not in CI.
+#
+# The deploy jobs DO need secrets, set in the fork's Settings →
+# Secrets and variables → Actions before they can run:
+#   CLOUDFLARE_API_TOKEN (Workers:Edit, D1:Edit, KV:Edit,
+#     Queues:Edit, Hyperdrive:Edit, Workers Routes:Edit, Zone:Read)
+#   CLOUDFLARE_ACCOUNT_ID
+#   ANTHROPIC_API_KEY (optional — the eval gate runs its keyless part
+#     without it and records SKIP; the manual eval pass is then
+#     required instead, see TEST-PLAN.md)
+#   MCP_ACCESS_TOKEN (optional — staging test account token for the
+#     live read-only eval run against staging)
+# The prod job uses GitHub Environment "production": the fork owner
+# must enable required reviewers on that environment in Settings →
+# Environments, or the gate does not wait. Fallback if the fork's
+# settings block it: approval in chat before anyone runs the prod
+# deploy by hand. The builder wires the gate; it never bypasses it.
 #
 # Later steps extend this file: add a job per step folder (or extend
-# this job's working directory into a matrix) instead of one workflow
+# the jobs' working directory into a matrix) instead of one workflow
 # per step.
 name: CI
 
@@ -46,3 +64,101 @@ jobs:
         run: npm run evals
       - name: Architecture check
         run: bash scripts/check-architecture.sh
+
+  step-18:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests (offline — real-DB blocks skip without NEON_TEST_URL)
+        run: npm test
+      - name: Eval prompt validation (keyless part only)
+        run: npm run evals
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - name: Wrangler config check (envs parse, no step-17 IDs left)
+        # JSONC parse only — the staging/prod TODO IDs are filled in
+        # during the live build, so no deploy is attempted here.
+        run: node scripts/check-wrangler-jsonc.mjs wrangler.jsonc
+
+  deploy-staging:
+    needs: [step-17, step-18]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Deploy to staging
+        run: npx wrangler deploy --env staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  eval-gate-staging:
+    needs: [deploy-staging]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Automated eval vs staging (blocks prod if the pass rate drops)
+        # Without ANTHROPIC_API_KEY the keyed parts print SKIP and do
+        # not fail; the manual eval pass (TEST-PLAN.md) is then
+        # required before the prod approval is given.
+        run: npm run evals
+        env:
+          STAGING_URL: https://learn-mcp-step-18-staging.caruseibu.workers.dev
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MCP_ACCESS_TOKEN: ${{ secrets.MCP_ACCESS_TOKEN }}
+
+  deploy-prod:
+    needs: [eval-gate-staging]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Deploy to production (only after manual approval)
+        run: npx wrangler deploy --env production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
