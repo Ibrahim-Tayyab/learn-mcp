@@ -1,0 +1,154 @@
+{
+	"compatibility_date": "2026-12-05",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			// D1 learn-mcp-step-16-auth (created Dec 5, after deleting
+			// retired learn-mcp-step-06-auth — export saved in
+			// .d1-backups/learn-mcp-step-06-auth.sql).
+			"database_id": "a1a08fdc-9ce1-4358-91c4-20f807c07f14",
+			"database_name": "learn-mcp-step-16-auth",
+			"migrations_dir": "migrations"
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SETTINGS",
+			// KV learn-mcp-step-16-settings (created Dec 5).
+			"id": "c1a8a7dcec54470d807704862f000994"
+		}
+	],
+	// Workers AI binding for the bge-m3 embeddings model (carried from
+	// Step 08). The Worker reaches Workers AI only through this binding
+	// — no API token in the Worker, no fetch to an AI endpoint from
+	// tool code. The local embed script (scripts/embed.mjs) uses a
+	// separate WORKERS_AI_API_TOKEN from a git-ignored file, never
+	// this binding.
+	"ai": {
+		"binding": "AI"
+	},
+	// Durable Objects (step 11): the UserState class holds one user's
+	// draft order and rate-limit counter. One object per signed-in
+	// user, named org:<orgId>:user:<userId> by the worker (never from
+	// tool input). Step 15 adds the CompanyEvents class: one object per
+	// company, named org:<orgId>, holding every member's event
+	// subscriptions (the single fan-out point for company-wide events).
+	// Both are SQLite-backed (new_sqlite_classes) — the free-plan
+	// default. The classes are defined in src/user-state.ts and
+	// src/company-events.ts and exported from the Worker entrypoint;
+	// the bindings are config, not separate services to create.
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			},
+			{
+				"name": "COMPANY_EVENTS",
+				"class_name": "CompanyEvents"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["UserState"]
+		},
+		{
+			// Step 15: a NEW tag (v2), not an append to v1 — v1 was
+			// already applied when step 11 deployed with UserState
+			// only, and appending to an applied tag is a no-op.
+			"tag": "v2",
+			"new_sqlite_classes": ["CompanyEvents"]
+		}
+	],
+	// Workflows (step 13): the generate-sales-report Workflow, defined
+	// and bound in this same Worker (no separate service). The binding
+	// name REPORT_WORKFLOW is what the tools use to create instances
+	// and send approval events; the class is exported from the Worker
+	// entrypoint (src/index.ts).
+	"workflows": [
+		{
+			"name": "generate-sales-report",
+			"binding": "REPORT_WORKFLOW",
+			"class_name": "GenerateSalesReport"
+		}
+	],
+	// Queues (step 12): the order-imports queue and its dead-letter
+	// queue, created with `wrangler queues create`. Step 15 adds the
+	// events queue and its DLQ: the event publisher sends there so a
+	// slow subscriber never blocks create_order. The step number in
+	// the names keeps a later copy from taking this step's messages.
+	// The Worker is both producer (bulk_import_orders sends; the
+	// create_order handler sends publish messages) and
+	// consumer (the queue() handler below processes batches, the DLQ
+	// handlers mark failed rows / failed deliveries). max_concurrency 1
+	// keeps one import's batches in order, so the done/failed counters
+	// can never race; max_batch_size 5 caps a consumer invocation at 5
+	// messages (250 rows); after 3 retries a message moves to the DLQ.
+	"queues": {
+		"producers": [
+			{
+				"binding": "ORDER_IMPORTS",
+				"queue": "learn-mcp-step-16-order-imports"
+			},
+			{
+				"binding": "EVENT_QUEUE",
+				"queue": "learn-mcp-step-16-events"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "learn-mcp-step-16-order-imports",
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"retry_delay": 10,
+				"dead_letter_queue": "learn-mcp-step-16-order-imports-dlq",
+				"max_concurrency": 1
+			},
+			{
+				"queue": "learn-mcp-step-16-order-imports-dlq",
+				"max_batch_size": 5
+			},
+			{
+				"queue": "learn-mcp-step-16-events",
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"retry_delay": 10,
+				"dead_letter_queue": "learn-mcp-step-16-events-dlq",
+				"max_concurrency": 1
+			},
+			{
+				"queue": "learn-mcp-step-16-events-dlq",
+				"max_batch_size": 5
+			}
+		]
+	},
+	// Hyperdrive: config for the step-16 Neon branch (query caching
+	// OFF, connecting as stockroom_connector) — to be created live
+	// after deleting the retired step-15 config (Hyperdrive free
+	// limit is 10 configs). Plus one config per dedicated enterprise
+	// database, bound as HYPERDRIVE_ENTERPRISE, per the Step 07
+	// per-DB rule. The Worker reaches Neon only through Hyperdrive
+	// and holds no connection string.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "d040347b4b4d45f19dde656db6ba454f"
+		}
+	],
+	// BETTER_AUTH_URL must be the live worker URL: without it the
+	// discovery documents advertise http://localhost as the resource
+	// and authorization server, which no remote client (Claude,
+	// ChatGPT) can reach. Found during step-06 live verification.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-16.caruseibu.workers.dev"
+	},
+	"main": "src/index.ts",
+	"name": "learn-mcp-step-16",
+	"alias": {
+		"zod/v4": "zod"
+	}
+}
