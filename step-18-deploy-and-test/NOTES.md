@@ -225,6 +225,8 @@ verification.**
 - Staging deployed: version 073f925f-9c60-466e-a4f4-e62e2287f43e at
   https://learn-mcp-step-18-staging.caruseibu.workers.dev
   (first deploy e39df84f, redeployed after the banner fix below).
+  Commit 508e2d3f0ac46358e5858cebb71d05ee1d313989, tag step-18-done,
+  pushed to staging/main (fork main 2201172 untouched).
 - Real bug found + fixed live: the deployed GET / banner still said
   "step 16 — security hardening" (src/index.ts:3313, stale since
   step 16 — the step-17→18 rename missed it). Fixed to step-18
