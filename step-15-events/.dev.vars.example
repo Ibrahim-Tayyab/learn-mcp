@@ -1,0 +1,25 @@
+# Copy to .dev.vars and fill in real local values. Never commit .dev.vars.
+# Generate a secret with: npx auth secret   (or: openssl rand -hex 32)
+BETTER_AUTH_SECRET=your-long-random-secret-here
+BETTER_AUTH_URL=http://localhost:8802
+# Neon Postgres (business database) — OWNER connection string, used only
+# by the migration runner (npm run db:migrate) and by hand-run psql, and
+# as the local-dev fallback until Hyperdrive is bound. Set after creating
+# the Neon project and the step-15 branch. The deployed Worker must NOT
+# get NEON_URL as a secret: it reaches Neon through the Hyperdrive
+# binding (wrangler.jsonc) as the least-privilege connector role, and
+# any temporary DATABASE_URL secret is deleted once Hyperdrive is bound.
+# Never commit a real connection string.
+NEON_URL=postgresql://<user>:<password>@<host>/<database>?sslmode=require
+# Local Hyperdrive development (only once the Hyperdrive config exists):
+# put the binding's local connection string — which must include the
+# password — in a git-ignored file or environment variable, never in
+# wrangler.jsonc. Local runs keep using the dev branch; only the
+# deployed Worker goes through Hyperdrive to the step-15 branch.
+# HYPERDRIVE_LOCAL_CONNECTION_STRING=postgresql://<connector-role>:<password>@<host>/<database>?sslmode=require
+# Workers AI (embed + eval scripts only — the Worker uses the AI binding,
+# never a token): the Cloudflare account id and an API token with Workers
+# AI:Edit. Put them here, or in the git-ignored files .cf-account-id /
+# .workers-ai-token in the step folder. Never commit a real token.
+# CF_ACCOUNT_ID=<your-cloudflare-account-id>
+# WORKERS_AI_API_TOKEN=<your-cloudflare-api-token>
