@@ -1,7 +1,9 @@
 # Step 16 — Security Hardening (sealed confirmations, audit log, input tightening)
 
 **STATUS: DONE — code + SECURITY.md + tests + live verify complete.
-Committed + tagged, pushed to fork staging/main (see Verification).**
+Committed c6a232f, tagged step-16-done, pushed to fork staging/main
+(verified live: staging/main = c6a232f8c4d2b81abe2f4e2cde051ea986a9d25a,
+tag = same, fork main 2201172 untouched).**
 
 **Live URL: https://learn-mcp-step-16.caruseibu.workers.dev**, deployed version
 0d535c04-30a9-4856-b7ac-46f507d7787f. Full suite **190 passed / 13 skipped /
