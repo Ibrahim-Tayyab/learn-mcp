@@ -1,0 +1,71 @@
+{
+	"compatibility_date": "2026-12-04",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_id": "651ea332-6292-4b32-abbd-8765fa718d35",
+			"database_name": "learn-mcp-step-11-auth",
+			"migrations_dir": "migrations"
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SETTINGS",
+			"id": "e6ca5bede1e742c9bc129812e3fbc364"
+		}
+	],
+	// Workers AI binding for the bge-m3 embeddings model (carried from
+	// Step 08). The Worker reaches Workers AI only through this binding
+	// — no API token in the Worker, no fetch to an AI endpoint from
+	// tool code. The local embed script (scripts/embed.mjs) uses a
+	// separate WORKERS_AI_API_TOKEN from a git-ignored file, never
+	// this binding.
+	"ai": {
+		"binding": "AI"
+	},
+	// Durable Objects (step 11): the UserState class holds one user's
+	// draft order and rate-limit counter. One object per signed-in
+	// user, named org:<orgId>:user:<userId> by the worker (never from
+	// tool input). SQLite-backed (new_sqlite_classes) — the free-plan
+	// default. The class is defined in src/user-state.ts and exported
+	// from the Worker entrypoint; the binding is config, not a separate
+	// service to create.
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["UserState"]
+		}
+	],
+	// Hyperdrive: config e032172f237d4abc89cd7e8d17ca8089 (query caching
+	// OFF, in front of the step-11 Neon branch, connecting as
+	// stockroom_connector). Created Dec 5 ~15:11 PKT. Plus one config
+	// per dedicated enterprise database, bound as HYPERDRIVE_ENTERPRISE,
+	// per the Step 07 per-DB rule. The Worker reaches Neon only through
+	// Hyperdrive and holds no connection string.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "e032172f237d4abc89cd7e8d17ca8089"
+		}
+	],
+	// BETTER_AUTH_URL must be the live worker URL: without it the
+	// discovery documents advertise http://localhost as the resource
+	// and authorization server, which no remote client (Claude,
+	// ChatGPT) can reach. Found during step-06 live verification.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-11.caruseibu.workers.dev"
+	},
+	"main": "src/index.ts",
+	"name": "learn-mcp-step-11",
+	"alias": {
+		"zod/v4": "zod"
+	}
+}
