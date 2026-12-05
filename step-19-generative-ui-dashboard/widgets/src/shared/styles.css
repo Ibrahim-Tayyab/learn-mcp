@@ -1,0 +1,124 @@
+/* Shared widget styles (Step 13).
+ *
+ * The host supplies theme variables; the widget follows the host
+ * theme (a .dark class on <html>, set by the runtime from the host
+ * context). Colours live in CSS custom properties with a :root.dark
+ * override — never hard-coded per theme. System font only: no remote
+ * font fetches under the iframe CSP. */
+
+:root {
+  --bg: #ffffff;
+  --surface: #f6f6f4;
+  --text: #1a1a1a;
+  --muted: #5f5f5a;
+  --border: #d9d9d4;
+  --accent: #1d4ed8;
+  --accent-text: #ffffff;
+  --danger: #b00020;
+  --ok: #166534;
+}
+:root.dark {
+  --bg: #161616;
+  --surface: #232323;
+  --text: #f0f0ee;
+  --muted: #a8a8a2;
+  --border: #3d3d3a;
+  --accent: #7aa2ff;
+  --accent-text: #101828;
+  --danger: #ff8a80;
+  --ok: #86efac;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.widget { padding: 12px 14px 16px; }
+h1 { font-size: 16px; margin: 0 0 8px; }
+h2 { font-size: 14px; margin: 14px 0 6px; }
+p { margin: 6px 0; }
+.muted { color: var(--muted); }
+.error {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.empty {
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 14px;
+  text-align: center;
+  color: var(--muted);
+}
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.02em; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: var(--surface); }
+td.num, th.num { text-align: right; }
+button {
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+button.secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  margin-left: 8px;
+}
+label { display: block; margin: 10px 0 4px; font-weight: 600; }
+select, input {
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+select:focus-visible, input:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.item-row {
+  display: grid;
+  grid-template-columns: 1fr 90px 36px;
+  gap: 8px;
+  align-items: end;
+  margin-top: 8px;
+}
+.item-row button { margin-top: 0; padding: 7px 0; }
+.bar-row { display: grid; grid-template-columns: 130px 1fr 90px; gap: 8px; align-items: center; margin: 4px 0; }
+.bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { background: var(--surface); border-radius: 4px; height: 18px; overflow: hidden; }
+.bar-fill { background: var(--accent); height: 100%; min-width: 2px; }
+.bar-value { text-align: right; }
+.caption { color: var(--muted); font-size: 13px; }
+.success { color: var(--ok); font-weight: 600; }
+/* Step 19 library: KPI cards sit in a row and wrap on narrow hosts. */
+.kpi-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.kpi-card {
+  flex: 1 1 120px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+}
+.kpi-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.02em; font-weight: 600; }
+.kpi-value { font-size: 24px; font-weight: 700; margin: 4px 0 2px; }
+.kpi-delta { color: var(--muted); font-size: 13px; }
+.kpi-ok .kpi-value { color: var(--ok); }
+.kpi-warn .kpi-value { color: var(--accent); }
+.kpi-danger .kpi-value { color: var(--danger); }

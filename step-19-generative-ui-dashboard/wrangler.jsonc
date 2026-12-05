@@ -1,0 +1,390 @@
+{
+	// Step 19 — Deploy & test (production). One Worker, three
+	// environments. Top level = dev (local). Staging and production are
+	// named envs below, each with its own D1, KV, Hyperdrive, queues and
+	// secrets. No tenant data or settings are shared between
+	// environments. Resource IDs marked TODO do not exist yet — they are
+	// created during the live build (Neon branches + D1 deletions first,
+	// Hyperdrive configs AFTER the final phase-a run, per the step-17
+	// lesson). Never reuse step 17's D1/KV/Hyperdrive IDs here.
+	"compatibility_date": "2026-12-05",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			// Dev D1 is LOCAL-ONLY: `wrangler dev --env dev --local`
+			// keeps auth data in a local SQLite file. This ID is a
+			// placeholder and must never be created remotely — step 18
+			// needs only TWO remote D1s (staging + prod, after the
+			// §2 deletions of learn-mcp-step-08-auth and
+			// learn-mcp-step-09-auth). A third remote dev D1 would
+			// need a further deletion decision (parent call).
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"database_name": "learn-mcp-step-19-auth-dev",
+			"migrations_dir": "migrations"
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SETTINGS",
+			// Dev KV is LOCAL-ONLY, same rule as the dev D1 above.
+			"id": "00000000-0000-0000-0000-000000000000"
+		}
+	],
+	// Workers AI binding for the bge-m3 embeddings model (carried from
+	// Step 08). The Worker reaches Workers AI only through this binding
+	// — no API token in the Worker, no fetch to an AI endpoint from
+	// tool code. The local embed script (scripts/embed.mjs) uses a
+	// separate WORKERS_AI_API_TOKEN from a git-ignored file, never
+	// this binding.
+	"ai": {
+		"binding": "AI"
+	},
+	// Durable Objects (step 11): the UserState class holds one user's
+	// draft order and rate-limit counter. One object per signed-in
+	// user, named org:<orgId>:user:<userId> by the worker (never from
+	// tool input). Step 15 adds the CompanyEvents class: one object per
+	// company, named org:<orgId>, holding every member's event
+	// subscriptions (the single fan-out point for company-wide events).
+	// Both are SQLite-backed (new_sqlite_classes) — the free-plan
+	// default. The classes are defined in src/user-state.ts and
+	// src/company-events.ts and exported from the Worker entrypoint;
+	// the bindings are config, not separate services to create.
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			},
+			{
+				"name": "COMPANY_EVENTS",
+				"class_name": "CompanyEvents"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["UserState"]
+		},
+		{
+			// Step 15: a NEW tag (v2), not an append to v1 — v1 was
+			// already applied when step 11 deployed with UserState
+			// only, and appending to an applied tag is a no-op.
+			"tag": "v2",
+			"new_sqlite_classes": ["CompanyEvents"]
+		}
+	],
+	// Workflows (step 13): the generate-sales-report Workflow, defined
+	// and bound in this same Worker (no separate service). The binding
+	// name REPORT_WORKFLOW is what the tools use to create instances
+	// and send approval events; the class is exported from the Worker
+	// entrypoint (src/index.ts).
+	"workflows": [
+		{
+			"name": "generate-sales-report",
+			"binding": "REPORT_WORKFLOW",
+			"class_name": "GenerateSalesReport"
+		}
+	],
+	// Queues (step 12): the order-imports queue and its dead-letter
+	// queue, created with `wrangler queues create`. Step 15 adds the
+	// events queue and its DLQ: the event publisher sends there so a
+	// slow subscriber never blocks create_order. The step number in
+	// the names keeps a later copy from taking this step's messages.
+	// The Worker is both producer (bulk_import_orders sends; the
+	// create_order handler sends publish messages) and
+	// consumer (the queue() handler below processes batches, the DLQ
+	// handlers mark failed rows / failed deliveries). max_concurrency 1
+	// keeps one import's batches in order, so the done/failed counters
+	// can never race; max_batch_size 5 caps a consumer invocation at 5
+	// messages (250 rows); after 3 retries a message moves to the DLQ.
+	// Dev queues below are the local names; staging/prod override them
+	// in the env blocks (a queue has one consumer, so an env must never
+	// share another env's queue).
+	"queues": {
+		"producers": [
+			{
+				"binding": "ORDER_IMPORTS",
+				"queue": "learn-mcp-step-19-order-imports-dev"
+			},
+			{
+				"binding": "EVENT_QUEUE",
+				"queue": "learn-mcp-step-19-events-dev"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "learn-mcp-step-19-order-imports-dev",
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"retry_delay": 10,
+				"dead_letter_queue": "learn-mcp-step-19-order-imports-dev-dlq",
+				"max_concurrency": 1
+			},
+			{
+				"queue": "learn-mcp-step-19-order-imports-dev-dlq",
+				"max_batch_size": 5
+			},
+			{
+				"queue": "learn-mcp-step-19-events-dev",
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"retry_delay": 10,
+				"dead_letter_queue": "learn-mcp-step-19-events-dev-dlq",
+				"max_concurrency": 1
+			},
+			{
+				"queue": "learn-mcp-step-19-events-dev-dlq",
+				"max_batch_size": 5
+			}
+		]
+	},
+	// Dev has NO Hyperdrive binding: local runs use the NEON_URL
+	// fallback (dev Neon branch) until Hyperdrive is bound, per the
+	// .dev.vars.example note. Staging/prod bind Hyperdrive below, each
+	// created AFTER the final phase-a run (step-16/17 lesson: each
+	// phase-a run rotates the connector password and stales an earlier
+	// config). Query caching OFF on every config.
+	// BETTER_AUTH_URL must be the live worker URL for a deployed env:
+	// without it the discovery documents advertise http://localhost as
+	// the resource and authorization server, which no remote client
+	// (Claude, ChatGPT) can reach. Found during step-06 live
+	// verification. Dev keeps localhost:8806.
+	"vars": {
+		"BETTER_AUTH_URL": "http://localhost:8806"
+	},
+	"main": "src/index.ts",
+	"name": "learn-mcp-step-19",
+	"alias": {
+		"zod/v4": "zod"
+	},
+	// No named "dev" env: the top level IS dev (as in steps 06–17).
+	// A named dev env that omits bindings makes them optional in the
+	// generated base Env and the typecheck fails (wrangler unions the
+	// env interfaces). Local dev runs `wrangler dev --local` against
+	// the top-level config.
+	"env": {
+		"staging": {
+			"name": "learn-mcp-step-19-staging",
+			// The ai / durable_objects / workflows blocks are repeated
+			// in every env on purpose: `wrangler types` unions the env
+			// interfaces, and a binding missing from any env becomes
+			// optional in the base Env and the typecheck fails. Values
+			// are identical to the top level in every env.
+			"ai": {
+				"binding": "AI"
+			},
+			"durable_objects": {
+				"bindings": [
+					{
+						"name": "USER_STATE",
+						"class_name": "UserState"
+					},
+					{
+						"name": "COMPANY_EVENTS",
+						"class_name": "CompanyEvents"
+					}
+				]
+			},
+			"migrations": [
+				{
+					"tag": "v1",
+					"new_sqlite_classes": ["UserState"]
+				},
+				{
+					"tag": "v2",
+					"new_sqlite_classes": ["CompanyEvents"]
+				}
+			],
+			"workflows": [
+				{
+					"name": "generate-sales-report",
+					"binding": "REPORT_WORKFLOW",
+					"class_name": "GenerateSalesReport"
+				}
+			],
+			"d1_databases": [
+				{
+					"binding": "DB",
+					// TODO: create D1 learn-mcp-step-19-auth-staging
+					// (after exporting + deleting
+					// learn-mcp-step-08-auth and
+					// learn-mcp-step-09-auth — D1 is at 10/10).
+					"database_id": "f7ffdf19-75ed-45a7-97be-53e6e2860a06",
+					"database_name": "learn-mcp-step-19-auth-staging",
+					"migrations_dir": "migrations"
+				}
+			],
+			"kv_namespaces": [
+				{
+					"binding": "SETTINGS",
+					// TODO: create KV learn-mcp-step-19-settings-staging.
+					"id": "2ee0ed3d5e73467b9b4c41b016a599be"
+				}
+			],
+			"hyperdrive": [
+				{
+					"binding": "HYPERDRIVE",
+					// TODO: create AFTER the final phase-a run,
+					// caching OFF, for Neon branch step-19.
+					"id": "5e3c2e1a63944e68935e48cc40957ebf"
+				}
+			],
+			"queues": {
+				"producers": [
+					{
+						"binding": "ORDER_IMPORTS",
+						"queue": "learn-mcp-step-19-order-imports-staging"
+					},
+					{
+						"binding": "EVENT_QUEUE",
+						"queue": "learn-mcp-step-19-events-staging"
+					}
+				],
+				"consumers": [
+					{
+						"queue": "learn-mcp-step-19-order-imports-staging",
+						"max_batch_size": 5,
+						"max_batch_timeout": 5,
+						"max_retries": 3,
+						"retry_delay": 10,
+						"dead_letter_queue": "learn-mcp-step-19-order-imports-staging-dlq",
+						"max_concurrency": 1
+					},
+					{
+						"queue": "learn-mcp-step-19-order-imports-staging-dlq",
+						"max_batch_size": 5
+					},
+					{
+						"queue": "learn-mcp-step-19-events-staging",
+						"max_batch_size": 5,
+						"max_batch_timeout": 5,
+						"max_retries": 3,
+						"retry_delay": 10,
+						"dead_letter_queue": "learn-mcp-step-19-events-staging-dlq",
+						"max_concurrency": 1
+					},
+					{
+						"queue": "learn-mcp-step-19-events-staging-dlq",
+						"max_batch_size": 5
+					}
+				]
+			},
+			"vars": {
+				"BETTER_AUTH_URL": "https://learn-mcp-step-19-staging.caruseibu.workers.dev"
+			}
+		},
+		"production": {
+			"name": "learn-mcp-step-19",
+			// ai / durable_objects / workflows repeated in every env —
+			// see the staging comment above (wrangler types union).
+			"ai": {
+				"binding": "AI"
+			},
+			"durable_objects": {
+				"bindings": [
+					{
+						"name": "USER_STATE",
+						"class_name": "UserState"
+					},
+					{
+						"name": "COMPANY_EVENTS",
+						"class_name": "CompanyEvents"
+					}
+				]
+			},
+			"migrations": [
+				{
+					"tag": "v1",
+					"new_sqlite_classes": ["UserState"]
+				},
+				{
+					"tag": "v2",
+					"new_sqlite_classes": ["CompanyEvents"]
+				}
+			],
+			"workflows": [
+				{
+					"name": "generate-sales-report",
+					"binding": "REPORT_WORKFLOW",
+					"class_name": "GenerateSalesReport"
+				}
+			],
+			"d1_databases": [
+				{
+					"binding": "DB",
+					// TODO: create D1 learn-mcp-step-19-auth (prod,
+					// after the §2 deletions above).
+					"database_id": "7d7473b5-6067-402c-bcda-46596c3271c3",
+					"database_name": "learn-mcp-step-19-auth",
+					"migrations_dir": "migrations"
+				}
+			],
+			"kv_namespaces": [
+				{
+					"binding": "SETTINGS",
+					// TODO: create KV learn-mcp-step-19-settings.
+					"id": "665ef4f7fea3401b992e74f0b14dd0ce"
+				}
+			],
+			"hyperdrive": [
+				{
+					"binding": "HYPERDRIVE",
+					// TODO: create AFTER the final phase-a run,
+					// caching OFF, for Neon branch step-19-prod.
+					"id": "TODO-PROD-HYPERDRIVE-ID"
+				}
+			],
+			"queues": {
+				"producers": [
+					{
+						"binding": "ORDER_IMPORTS",
+						"queue": "learn-mcp-step-19-order-imports"
+					},
+					{
+						"binding": "EVENT_QUEUE",
+						"queue": "learn-mcp-step-19-events"
+					}
+				],
+				"consumers": [
+					{
+						"queue": "learn-mcp-step-19-order-imports",
+						"max_batch_size": 5,
+						"max_batch_timeout": 5,
+						"max_retries": 3,
+						"retry_delay": 10,
+						"dead_letter_queue": "learn-mcp-step-19-order-imports-dlq",
+						"max_concurrency": 1
+					},
+					{
+						"queue": "learn-mcp-step-19-order-imports-dlq",
+						"max_batch_size": 5
+					},
+					{
+						"queue": "learn-mcp-step-19-events",
+						"max_batch_size": 5,
+						"max_batch_timeout": 5,
+						"max_retries": 3,
+						"retry_delay": 10,
+						"dead_letter_queue": "learn-mcp-step-19-events-dlq",
+						"max_concurrency": 1
+					},
+					{
+						"queue": "learn-mcp-step-19-events-dlq",
+						"max_batch_size": 5
+					}
+				]
+			},
+			"vars": {
+				"BETTER_AUTH_URL": "https://learn-mcp-step-19.caruseibu.workers.dev"
+			}
+			// Custom domain (Workers Routes): TODO — decide with the
+			// parent at build time: an owned domain (parent supplies
+			// the name + DNS) or the workers.dev fallback above.
+			// Never invent a domain. Needs Workers Routes:Edit /
+			// Zone:Read on the Cloudflare API token (verify first).
+		}
+	}
+}
