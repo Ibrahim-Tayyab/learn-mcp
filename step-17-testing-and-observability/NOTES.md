@@ -197,10 +197,10 @@ applied `--remote` (0000 + 0001), redeployed, live `/mcp` verified
   learn-mcp-step-17-auth, HYPERDRIVE
   (`2b8fd8a31d66488f8c2c2fbbdc6375bb`), AI, BETTER_AUTH_URL.
 - `/mcp` verify: **51/51 checks PASS** (live-verify run 5, Dec 6 ~02:00 PKT).
-- Commit / tag: pending (fill in after the push)
-  - Commit: —
-  - Tag: `step-17-done`
-  - Fork main stays at `2201172` (verify after push)
+- Commit / tag: done — committed `f3647e1`, tagged `step-17-done`,
+  pushed to fork staging/main (verified live: staging/main =
+  f3647e161618863f5728e3f0c106d29a860f8148, tag = same, fork main
+  2201172 untouched).
 
 ## Pending Carlo (human-only)
 
