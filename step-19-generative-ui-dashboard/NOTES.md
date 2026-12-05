@@ -208,10 +208,11 @@ kpi-card).
   restored the good version 8a665f6a at 100% of traffic; GET / step-19 banner
   re-verified and the bad edit reverted in the tree before commit. Recorded
   in RELEASE.md.
-- Commit / tag: (filled after push)
-  - Commit: —
-  - Tag: `step-19-done`
-  - Fork main stays at `2201172` (re-check before pushing).
+- Commit / tag:
+  - Commit: **ed0fb70** (137 files; direct child of step-18's 4c64eef)
+  - Tag: `step-19-done` at ed0fb70 (pushed; first attempt hit a transient
+    GitHub 422 on one tree upload, retry landed cleanly)
+  - Fork main stays at `2201172` (verified live after push).
 
 ## PROD DEPLOY — BLOCKED (same three reasons as step 18; not faked)
 
