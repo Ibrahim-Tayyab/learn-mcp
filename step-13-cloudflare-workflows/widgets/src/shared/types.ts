@@ -1,0 +1,72 @@
+// Shared types for the Step 13 widgets: the exact structured
+// outputs of the tools they render (see src/index.ts). Numbers may
+// arrive as strings (pg NUMERIC) — widgets coerce with asNumber().
+
+export interface OrderRow {
+  order_id: string;
+  order_date: string;
+  status: string;
+  customer_id: string;
+  customer_name: string;
+  line_count: string | number;
+  total: string | number;
+}
+
+export interface ListOrdersResult {
+  orders: OrderRow[];
+  nextCursor: string | null;
+  rowCount: number;
+  summary: string;
+}
+
+export interface SalesSummaryResult {
+  groupBy: string;
+  rows: Record<string, unknown>[];
+  rowCount: number;
+  totals: { revenue: number | null; orders: number | null };
+  summary: string;
+}
+
+export interface CatalogCustomer {
+  customer_id: string;
+  name: string;
+  email: string;
+  city: string | null;
+}
+
+export interface CatalogProduct {
+  product_id: string;
+  name: string;
+  current_price: string | number;
+}
+
+export interface CatalogResult {
+  customers: CatalogCustomer[];
+  products: CatalogProduct[];
+  customerCount: number;
+  productCount: number;
+  truncated: boolean;
+  summary: string;
+}
+
+export interface CreateOrderResult {
+  orderId: string;
+  orderDate: string;
+  status: string;
+  customerId: string;
+  customerName: string;
+  lineCount: number;
+  total: string;
+  summary: string;
+}
+
+/** Coerce a pg value (string NUMERIC or number) to a finite number. */
+export function asNumber(value: unknown): number {
+  const n = typeof value === "string" ? Number(value) : (value as number);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** Format a number as a plain amount with two decimals. */
+export function asMoney(value: unknown): string {
+  return asNumber(value).toFixed(2);
+}

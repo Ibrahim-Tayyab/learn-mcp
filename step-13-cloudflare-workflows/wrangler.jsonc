@@ -1,0 +1,116 @@
+{
+	"compatibility_date": "2026-12-04",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_id": "b41c1827-756c-4520-96e3-2e9da78d0c1f",
+			"database_name": "learn-mcp-step-13-auth",
+			"migrations_dir": "migrations"
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SETTINGS",
+			"id": "192751961b6a4827888846c3754b9289"
+		}
+	],
+	// Workers AI binding for the bge-m3 embeddings model (carried from
+	// Step 08). The Worker reaches Workers AI only through this binding
+	// — no API token in the Worker, no fetch to an AI endpoint from
+	// tool code. The local embed script (scripts/embed.mjs) uses a
+	// separate WORKERS_AI_API_TOKEN from a git-ignored file, never
+	// this binding.
+	"ai": {
+		"binding": "AI"
+	},
+	// Durable Objects (step 13): the UserState class holds one user's
+	// draft order and rate-limit counter. One object per signed-in
+	// user, named org:<orgId>:user:<userId> by the worker (never from
+	// tool input). SQLite-backed (new_sqlite_classes) — the free-plan
+	// default. The class is defined in src/user-state.ts and exported
+	// from the Worker entrypoint; the binding is config, not a separate
+	// service to create.
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["UserState"]
+		}
+	],
+	// Workflows (step 13): the generate-sales-report Workflow, defined
+	// and bound in this same Worker (no separate service). The binding
+	// name REPORT_WORKFLOW is what the tools use to create instances
+	// and send approval events; the class is exported from the Worker
+	// entrypoint (src/index.ts).
+	"workflows": [
+		{
+			"name": "generate-sales-report",
+			"binding": "REPORT_WORKFLOW",
+			"class_name": "GenerateSalesReport"
+		}
+	],
+	// Queues (step 13): the order-imports queue and its dead-letter
+	// queue, created with `wrangler queues create`. The step number in
+	// the names keeps a later copy from taking this step's messages.
+	// The Worker is both producer (bulk_import_orders sends) and
+	// consumer (the queue() handler below processes batches, the DLQ
+	// handler marks failed rows). max_concurrency 1 keeps one import's
+	// batches in order, so the done/failed counters can never race;
+	// max_batch_size 5 caps a consumer invocation at 5 messages (250
+	// rows); after 3 retries a message moves to the DLQ.
+	"queues": {
+		"producers": [
+			{
+				"binding": "ORDER_IMPORTS",
+				"queue": "learn-mcp-step-13-order-imports"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "learn-mcp-step-13-order-imports",
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"retry_delay": 10,
+				"dead_letter_queue": "learn-mcp-step-13-order-imports-dlq",
+				"max_concurrency": 1
+			},
+			{
+				"queue": "learn-mcp-step-13-order-imports-dlq",
+				"max_batch_size": 5
+			}
+		]
+	},
+	// Hyperdrive (step 13): config learn-mcp-step-13
+	// (135b620ca9c44328bf92db7d6f28db9a), query caching OFF, in front
+	// of the step-13 Neon branch, connecting as stockroom_connector.
+	// One config per dedicated enterprise database, bound as
+	// HYPERDRIVE_ENTERPRISE, per the Step 07 per-DB rule. The Worker
+	// reaches Neon only through Hyperdrive and holds no connection
+	// string.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "135b620ca9c44328bf92db7d6f28db9a"
+		}
+	],
+	// BETTER_AUTH_URL must be the live worker URL: without it the
+	// discovery documents advertise http://localhost as the resource
+	// and authorization server, which no remote client (Claude,
+	// ChatGPT) can reach. Found during step-06 live verification.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-13.caruseibu.workers.dev"
+	},
+	"main": "src/index.ts",
+	"name": "learn-mcp-step-13",
+	"alias": {
+		"zod/v4": "zod"
+	}
+}
