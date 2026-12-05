@@ -1,0 +1,48 @@
+# Step 17 CI — tests, eval validation and the architecture check.
+#
+# Runs on every push to the staging branch. It is deliberately $0 and
+# secret-free: no Neon database, no Anthropic key, no Cloudflare
+# account. The tests that need a real database skip themselves when
+# NEON_TEST_URL is absent (their offline blocks still run and assert
+# the clean "not configured" failure); `npm run evals` runs only its
+# keyless validation part without ANTHROPIC_API_KEY; the architecture
+# check is a shell script. The keyed runs — the full test suite against
+# the step-17 Neon branch, the Claude choice-only eval, the read-only
+# live run, the retrieval eval and the deployed /mcp verify — are done
+# by hand before tagging a step (see NOTES.md) and are not in CI.
+#
+# Later steps extend this file: add a job per step folder (or extend
+# this job's working directory into a matrix) instead of one workflow
+# per step.
+name: CI
+
+on:
+  push:
+    branches: [main, staging/main]
+  pull_request:
+    branches: [main, staging/main]
+
+jobs:
+  step-17:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # The version this step was built and tested with locally.
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests (offline — real-DB blocks skip without NEON_TEST_URL)
+        run: npm test
+      - name: Eval prompt validation (keyless part only)
+        run: npm run evals
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
