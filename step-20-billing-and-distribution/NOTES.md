@@ -2,6 +2,7 @@
 
 **Live `/mcp` URL (staging):** https://learn-mcp-step-20-staging.caruseibu.workers.dev/mcp
 **Deployed version:** 80153779-1573-4c89-829c-75c2ca850b16 (staging, Dec 6 ~07:20 PKT; earlier deploys 141a3227-3252-49a8-bdd6-b6ce07e36c95, cbe03449-d13e-4386-a3af-b90f92a68ac1, b03fb37b-620b-4533-8780-fdfde619426a, 59deaa12-86a6-47e1-9921-c13b7b70f5f5, 480340e5-0782-4755-a523-88366183c3c1, 45159e46-e5d6-4e74-9c61-9f429d406d9a — each superseded by a secret/Hyperdrive rotation; the live /mcp verify (32/32) and the Stripe end-to-end below ran against this version, and the practice rollback restored exactly this version)
+**Commit:** 9bef553acaca0d90f6628546e87f426f845e0bec, tag `step-20-done`, pushed to staging/main Dec 6 ~07:30 PKT (fork main untouched at 2201172).
 **Production URL:** not deployed (blocked — see "Prod deploy — BLOCKED").
 
 ## What this step built
