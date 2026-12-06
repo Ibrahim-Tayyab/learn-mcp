@@ -223,3 +223,8 @@ applied `--remote` (0000 + 0001), redeployed, live `/mcp` verified
   real client).
 - Branch expiry: the step-17 branch expires **2026-12-06 21:15 PKT** —
   migrate + phase-a + deploy must land before then.
+
+## Reflection
+- Tests and evals prove a step; the retrieval eval, the architecture check, and the live verify each catch a different class of mistake.
+- The approval card, not the code, was the bottleneck — a timed-out card cost more than any bug.
+- Next time: raise cards only when someone is watching, and have the push retry ready before the build ends.
