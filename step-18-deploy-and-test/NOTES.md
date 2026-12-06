@@ -290,3 +290,8 @@ verification.**
   all blocked (see PROD DEPLOY above). Only after the eval gate +
   manual approval.
 - NEVER open a PR. NEVER submit the Google Form.
+
+## Reflection
+- Staging and production are different promises — staging proved the code, but prod needed its own branch, gate, and approval.
+- A stale banner string survived three renames; the live verify caught what the tests didn't.
+- Next time: check the deployed banner text as part of every deploy, not just the API responses.
