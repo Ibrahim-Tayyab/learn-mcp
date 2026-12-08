@@ -423,22 +423,19 @@ screenshots, and the defence recording.
   capstone code). Follow-up commits after it (all local, Dec 8):
   `4c40f09` (record SHA + tag in NOTES.md), `0c5309a` (record
   walkthrough + placeholder narration), `1fe7464` (label placeholder
-  voice tracks). HEAD is `1fe7464`.
+  voice tracks). HEAD was `1fe7464`.
 - **Tag:** `step-21-done` → `5897fa7`. The tag IS pushed to the fork
   (verified Dec 8 via `git ls-remote --tags origin`).
-- **Branch push — NOT DONE YET (parent's job after the final video
-  + NOTES.md / REVIEW.md updates are committed):** no remote branch
-  contains the step-21 commits yet; `origin/staging/main` is behind
-  HEAD. Uncommitted changes (verified Dec 9 ~01:46 PKT) now include
-  the elicitation fix (`src/request-state.ts`, `src/index.ts`,
-  `test/helpers.ts`, `test/security.test.ts`), the UUID-in-text fix
-  (`src/index.ts`, `test/inventory.test.ts`), the Hyperdrive id in
-  `wrangler.jsonc`, this NOTES.md, the demo script
-  (`demo/DEMO-VIDEO-SCRIPT-ROMAN-URDU.md`, untracked) and the Dec 9
-  screenshots (`screenshots-dec9/`, untracked). The parent pushes the
-  branch (and these edits, once committed) to the fork's
-  `staging/main`. Fork `main` is untouched at `2201172`
-  (verified Dec 8: `origin/main` head is `2201172`).
+- **Branch push — DONE Dec 9 ~02:02 PKT.** New commit `9ec05df`
+  ("step-21: elicitation fallback + UUID-in-text fix, demo video +
+  screenshots", 26 files) pushed to the fork's `staging/main` via
+  `push_step.py` (GitHub API — plain `git push` cannot authenticate
+  from this VM). Remote `staging/main` is now at
+  `9ec05df4ee356d63418d955ccab7e263e1b4c27c` (verified live via
+  `git ls-remote` + `git fetch`). No tag was created for this push
+  (the `step-21-done` tag already points at `5897fa7`). Fork `main`
+  is untouched at `2201172` (verified in the same push output).
+  HEAD is now `9ec05df`; the working tree is clean.
 - **No force-push, no PR on `panaversity/learn-mcp`, no Google Form
   submission.** The form is submitted only after Carlo provides his
   main GitHub account and migrates/pushes the final verified codebase.
