@@ -263,6 +263,7 @@ export async function callMcpModern(
   params: Record<string, unknown>,
   id: number,
   token?: string,
+  envelope: Record<string, unknown> = modernEnvelope(),
 ): Promise<JsonRpcMessage[]> {
   const headers: Record<string, string> = {
     ...HEADERS,
@@ -280,7 +281,7 @@ export async function callMcpModern(
       jsonrpc: "2.0",
       id,
       method,
-      params: { ...params, _meta: modernEnvelope() },
+      params: { ...params, _meta: envelope },
     }),
   });
   expect(response.status).toBe(200);
@@ -310,6 +311,29 @@ export async function callToolModern(
   token: string,
 ): Promise<JsonRpcMessage[]> {
   return callMcpModern("tools/call", { name, arguments: args }, id, token);
+}
+
+// A modern client that does NOT declare elicitation (e.g. Claude's web
+// UI): the envelope carries an empty clientCapabilities, so the server
+// must NOT return a form — it returns the confirmation as plain text
+// with the sealed token instead. Without the fix the SDK answers -32021
+// (HTTP 400) before the client ever sees the token.
+export async function callToolModernNoElicitation(
+  name: string,
+  args: Record<string, unknown>,
+  id: number,
+  token: string,
+): Promise<JsonRpcMessage[]> {
+  return callMcpModern(
+    "tools/call",
+    { name, arguments: args },
+    id,
+    token,
+    {
+      "io.modelcontextprotocol/protocolVersion": MODERN_PROTOCOL_VERSION,
+      "io.modelcontextprotocol/clientCapabilities": {},
+    },
+  );
 }
 
 export function toolResult(messages: JsonRpcMessage[]): {

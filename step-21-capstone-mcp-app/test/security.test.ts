@@ -11,6 +11,7 @@ import {
   callTool,
   callToolConfirmed,
   callToolModern,
+  callToolModernNoElicitation,
   callToolWithInputResponse,
   discover,
   memberRow,
@@ -194,6 +195,40 @@ describe("sealed confirmations (live worker, local D1)", () => {
     expect(invited.isError).toBeUndefined();
     expect(invited.content?.[0]?.text).toContain(`Invited ${email}`);
     expect(await invitationCount(org, email)).toBe(1);
+  });
+
+  it("a client without elicitation gets the confirmation as plain text and confirms with the token", async () => {
+    // Regression: Claude's web UI does not declare elicitation, so the
+    // SDK's capability gate (-32021) failed the form before the client
+    // ever saw the token. The gate must return the same confirmation
+    // as plain text instead, and the two-call fallback must work.
+    const { token } = await freshAdmin();
+    const sku = `NOELIC-${Date.now()}`;
+    const first = toolResult(
+      await callToolModernNoElicitation(
+        "create_product",
+        { sku, name: "No-Elicitation Widget" },
+        61,
+        token,
+      ),
+    );
+    expect(first.resultType).not.toBe("input_required");
+    expect(first.inputRequests).toBeUndefined();
+    expect(first.isError).toBe(true);
+    const text = first.content?.[0]?.text ?? "";
+    expect(text).toContain(`"${sku}"`);
+    const match = text.match(/confirmationToken: (\S+)/);
+    expect(match, "first call must carry a sealed confirmationToken").not.toBeNull();
+    const created = toolResult(
+      await callToolModernNoElicitation(
+        "create_product",
+        { sku, name: "No-Elicitation Widget", confirmationToken: match![1] },
+        62,
+        token,
+      ),
+    );
+    expect(created.isError).toBeUndefined();
+    expect(created.content?.[0]?.text).toContain(`Created product ${sku}`);
   });
 
   it("the form path confirms with the right word", async () => {

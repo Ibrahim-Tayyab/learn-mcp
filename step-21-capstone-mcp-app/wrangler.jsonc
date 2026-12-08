@@ -224,9 +224,12 @@
 			"hyperdrive": [
 				{
 					"binding": "HYPERDRIVE",
-					// Created Dec 7 2026 (M8, after the final phase-a run),
-					// caching OFF, for Neon branch step-21-capstone.
-					"id": "aa7f7027154a412e848f0b0ed6a3aea9"
+					// Created Dec 8 2026 (M8 rebuild, after the final phase-a
+					// run): Hyperdrive now points at the NEW step-21-capstone
+					// branch (br-square-flower-bd1cqupo); the Dec 7 config
+					// aa7f7027 pointed at the expired branch and was deleted.
+					// Caching OFF.
+					"id": "b324d98225034b7cb977fb86569fc2a8"
 				}
 			],
 			"queues": {

@@ -1074,31 +1074,49 @@ describe.skipIf(!hasRealDb)(
       ).toBe(30);
     });
 
-    it("adjust_stock corrects the count with a mandatory reason", async () => {
-      const res = await callConfirmed(
-        "adjust_stock",
-        { productId: SCREW, quantity: -2, reason: "Count fix after audit" },
-        aliceToken,
-      );
-      expect(res.isError).toBeUndefined();
-      const out = res.structuredContent as {
-        movement: { type: string; quantity: number; reason: string };
-      };
-      expect(out.movement).toMatchObject({
-        type: "adjustment",
-        quantity: -2,
-        reason: "Count fix after audit",
-      });
-      const stock = await call(
-        "get_stock_level",
-        { productId: SCREW },
-        aliceToken,
-      );
-      expect(
-        (stock.structuredContent as { stock: { onHand: number } }).stock
-          .onHand,
-      ).toBe(8);
-    });
+    it(
+      "adjust_stock corrects the count with a mandatory reason",
+      async () => {
+        // Step 21 (M7 rebuild) — the write rate limit: Alice has
+        // already made 19 write calls in this minute (8 in
+        // create/update_product, 2 in create/update_supplier, 9 in
+        // record_stock_movement), and the limit is 20 write calls
+        // per user per 60s fixed window (src/user-state.ts,
+        // SECURITY.md R10). The confirmed adjust_stock call would be
+        // hit 21 and be refused — the product working as designed,
+        // not a bug. Wait out the window so this test and the PO
+        // lifecycle, cancel, and bulk-import tests that follow (18
+        // more writes, 20 total in the fresh window) run inside the
+        // limit. The 61s sleep guarantees the fixed window has reset
+        // no matter how fast the earlier tests ran; the per-test
+        // timeout covers the wait. Every assertion below is unchanged.
+        await new Promise((resolve) => setTimeout(resolve, 61_000));
+        const res = await callConfirmed(
+          "adjust_stock",
+          { productId: SCREW, quantity: -2, reason: "Count fix after audit" },
+          aliceToken,
+        );
+        expect(res.isError).toBeUndefined();
+        const out = res.structuredContent as {
+          movement: { type: string; quantity: number; reason: string };
+        };
+        expect(out.movement).toMatchObject({
+          type: "adjustment",
+          quantity: -2,
+          reason: "Count fix after audit",
+        });
+        const stock = await call(
+          "get_stock_level",
+          { productId: SCREW },
+          aliceToken,
+        );
+        expect(
+          (stock.structuredContent as { stock: { onHand: number } }).stock
+            .onHand,
+        ).toBe(8);
+      },
+      180_000,
+    );
 
     it("the PO lifecycle: draft → lines → submit → approve → send → receive", async () => {
       const created = await call(
@@ -1287,6 +1305,170 @@ describe.skipIf(!hasRealDb)(
         (bulbStock.structuredContent as { stock: { onHand: number } }).stock
           .onHand,
       ).toBe(53);
+    });
+
+    // Regression: web clients (Claude/ChatGPT) read the text result, not
+    // structuredContent, so the ID a tool's input description promises
+    // ("from list_products" / "from list_purchase_orders") must appear
+    // in the text. Both tests use a fresh admin (own company) so no
+    // single user hits the 20-write-calls-per-minute rate limit.
+    let freshInventoryAdminCount = 0;
+    async function freshInventoryAdmin(): Promise<{ token: string }> {
+      freshInventoryAdminCount += 1;
+      const n = freshInventoryAdminCount;
+      const user = await signUp(
+        `fresh-admin-${n}-inventory@example.com`,
+        `Fresh Admin ${n}`,
+      );
+      const token = await mintToken(discovery, user.id);
+      // First call pins the user's personal company (admin).
+      await callTool("get_company_settings", {}, rpc(), token);
+      return { token };
+    }
+
+    it("list_products text carries the product ID, so a text-only client can receive stock with it", async () => {
+      const { token } = await freshInventoryAdmin();
+      const sku = `IDTEXT-${Date.now()}`;
+      const supplierRes = await call(
+        "create_supplier",
+        { name: "ID Text Supplier" },
+        token,
+      );
+      expect(supplierRes.isError).toBeUndefined();
+      const supplier = (
+        supplierRes.structuredContent as { supplier: { id: string } }
+      ).supplier;
+      const created = await callConfirmed(
+        "create_product",
+        {
+          sku,
+          name: "ID Text Widget",
+          supplierId: supplier.id,
+          unitCost: 100,
+          salePrice: 150,
+        },
+        token,
+      );
+      expect(created.isError).toBeUndefined();
+      const product = (
+        created.structuredContent as { product: { id: string } }
+      ).product;
+      // The create text carries the ID too, so the client has it at once.
+      expect(created.content?.[0]?.text).toContain(`ID: ${product.id}`);
+      // The list text is what a text-only client actually reads.
+      const listed = await call("list_products", {}, token);
+      expect(listed.isError).toBeUndefined();
+      const text = listed.content?.[0]?.text ?? "";
+      expect(text).toContain(sku);
+      const match = text.match(
+        new RegExp(`${sku}.*?ID: ([0-9a-f-]{36})`),
+      );
+      expect(
+        match,
+        "list_products text must carry the product ID",
+      ).not.toBeNull();
+      expect(match![1]).toBe(product.id);
+      // The ID taken from the text alone receives stock.
+      const received = await call(
+        "record_stock_movement",
+        {
+          productId: match![1],
+          type: "purchase_receipt",
+          quantity: 3,
+        },
+        token,
+      );
+      expect(received.isError).toBeUndefined();
+      const stock = await call(
+        "get_stock_level",
+        { productId: product.id },
+        token,
+      );
+      expect(
+        (stock.structuredContent as { stock: { onHand: number } }).stock
+          .onHand,
+      ).toBe(3);
+    });
+
+    it("list_purchase_orders text carries the PO UUID, so a text-only client can approve and send it", async () => {
+      const { token } = await freshInventoryAdmin();
+      const supplierRes = await call(
+        "create_supplier",
+        { name: "PO Text Supplier" },
+        token,
+      );
+      expect(supplierRes.isError).toBeUndefined();
+      const supplier = (
+        supplierRes.structuredContent as { supplier: { id: string } }
+      ).supplier;
+      const createdProduct = await callConfirmed(
+        "create_product",
+        {
+          sku: `POTEXT-${Date.now()}`,
+          name: "PO Text Widget",
+          supplierId: supplier.id,
+          unitCost: 85000,
+          salePrice: 120000,
+        },
+        token,
+      );
+      expect(createdProduct.isError).toBeUndefined();
+      const product = (
+        createdProduct.structuredContent as { product: { id: string } }
+      ).product;
+      const created = await call(
+        "create_purchase_order",
+        {
+          supplierId: supplier.id,
+          lines: [{ productId: product.id, quantity: 2, unitCost: 85000 }],
+        },
+        token,
+      );
+      expect(created.isError).toBeUndefined();
+      const po = (
+        created.structuredContent as {
+          purchaseOrder: { id: string; poNumber: string };
+        }
+      ).purchaseOrder;
+      expect(po.poNumber).toMatch(/^PO-\d{8}-\d{4}$/);
+      // The create text carries the UUID too, so the client has it at once.
+      expect(created.content?.[0]?.text).toContain(`ID: ${po.id}`);
+      // The list text is what a text-only client actually reads.
+      const listed = await call("list_purchase_orders", {}, token);
+      expect(listed.isError).toBeUndefined();
+      const text = listed.content?.[0]?.text ?? "";
+      expect(text).toContain(po.poNumber);
+      const match = text.match(
+        new RegExp(`${po.poNumber}.*?ID: ([0-9a-f-]{36})`),
+      );
+      expect(
+        match,
+        "list_purchase_orders text must carry the PO UUID",
+      ).not.toBeNull();
+      expect(match![1]).toBe(po.id);
+      // The UUID taken from the text alone drives the lifecycle.
+      const submitted = await call(
+        "submit_po_for_approval",
+        { poId: match![1] },
+        token,
+      );
+      expect(submitted.isError).toBeUndefined();
+      const approved = await callConfirmed(
+        "approve_purchase_order",
+        { poId: match![1] },
+        token,
+      );
+      expect(approved.isError).toBeUndefined();
+      const sent = await call(
+        "send_purchase_order",
+        { poId: match![1] },
+        token,
+      );
+      expect(sent.isError).toBeUndefined();
+      expect(
+        (sent.structuredContent as { purchaseOrder: { status: string } })
+          .purchaseOrder.status,
+      ).toBe("sent");
     });
 
     it("cancel_purchase_order cancels a draft, and a cancelled PO stays cancelled", async () => {

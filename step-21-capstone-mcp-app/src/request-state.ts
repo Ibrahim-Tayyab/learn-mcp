@@ -42,14 +42,24 @@
 // — sealed, single-purpose, 10-minute — so showing it to them in the
 // form message is safe; it is never logged.
 //
+// Clients that do not declare elicitation at all never get the form:
+// the SDK's capability gate (-32021) would fail the call before the
+// client ever saw the token, trapping the fallback inside the failure.
+// For those clients the gate returns the same message as plain text
+// instead, so the model can read the token and retry with
+// confirmationToken. The form path is unchanged for clients that
+// declare elicitation.
+//
 // Never ask for passwords, tokens or payment details in a form: the
 // only thing a form ever asks for is the confirmation word.
 
 import {
   acceptedContent,
+  CLIENT_CAPABILITIES_META_KEY,
   createRequestStateCodec,
   inputRequired,
   inputResponse,
+  type ClientCapabilities,
   type RequestStateCodec,
   type ServerContext,
 } from "@modelcontextprotocol/server";
@@ -154,12 +164,49 @@ export type ConfirmationOutcome =
       status: "needs-confirmation";
       /** The input_required result the handler returns as-is. */
       result: ReturnType<typeof inputRequired>;
+    }
+  | {
+      status: "needs-confirmation-plain";
+      /** Plain-text confirmation for a client that cannot show the
+          elicitation form: the same summary + confirm word + sealed
+          token, delivered as a tool error so the model can read it
+          and retry with confirmationToken. */
+      message: string;
     };
 
 /** The handler's view of a retried request: the lifted MRTR fields. */
 export interface RetryRequest {
   inputResponses?: Record<string, unknown>;
   requestState: <T = unknown>() => T | undefined;
+}
+
+/**
+ * Whether this request's client can show a form-mode elicitation.
+ * Mirrors the SDK's own gate (`_invokeInputRequiredCapableHandler`):
+ * on a 2026-07-28-era request the declared capabilities come from the
+ * request's `_meta` envelope under CLIENT_CAPABILITIES_META_KEY, and a
+ * form-mode `elicitation/create` needs `elicitation.form` — a bare
+ * `elicitation: {}` counts, the pre-mode meaning of a bare declaration.
+ * A request with NO envelope is a 2025-era (legacy) request, whose
+ * capabilities live in the initialize handshake, which the handler
+ * cannot see (the legacy shim consults them) — so it keeps the form
+ * path, exactly as before. Only a modern-era client that does not
+ * declare elicitation gets the plain-text path.
+ */
+export function clientDeclaresElicitationForm(
+  ctx: ServerContext,
+): boolean {
+  const envelope = ctx.mcpReq.envelope as Record<string, unknown> | undefined;
+  if (envelope === undefined) return true;
+  const caps = envelope[CLIENT_CAPABILITIES_META_KEY] as
+    | ClientCapabilities
+    | undefined;
+  const elicitation = caps?.elicitation;
+  if (elicitation === undefined) return false;
+  if (typeof elicitation !== "object" || elicitation === null) return false;
+  // A bare `elicitation: {}` declares form (the SDK's lenient reading).
+  if (Object.keys(elicitation).length === 0) return true;
+  return elicitation.form !== undefined;
 }
 
 /**
@@ -293,6 +340,16 @@ export async function checkConfirmation(options: {
     `${summary} Type "${confirmWord}" to confirm. ` +
     `If your client cannot show this form, call ${tool} again with the ` +
     `same arguments plus confirmationToken: ${sealedState}`;
+  // A client that does not declare elicitation would fail the SDK's
+  // capability gate (-32021) before ever seeing the form — the sealed
+  // token would be trapped inside the failed call. For that client,
+  // skip the form and return the same message as plain text instead:
+  // the model reads the token, asks the user in chat, and retries with
+  // confirmationToken (the existing two-call fallback). The seal, the
+  // payload checks and the expiry are unchanged.
+  if (!clientDeclaresElicitationForm(ctx)) {
+    return { status: "needs-confirmation-plain", message };
+  }
   return {
     status: "needs-confirmation",
     result: inputRequired({

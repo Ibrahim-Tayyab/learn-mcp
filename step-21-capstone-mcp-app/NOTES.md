@@ -2,13 +2,33 @@
 
 > **Live staging server:** https://learn-mcp-step-21-staging.caruseibu.workers.dev/mcp
 > (Worker `learn-mcp-step-21`, staging env, deployed version
-> `79b1f79a-14f7-482f-869c-7a0237b842e8`, verified live Dec 7–8, 2026.)
+> `d75444c6-c9d7-4d59-ac33-5cb762f58387`, verified live Dec 9, 2026.)
 >
-> **Status: M0–M10 COMPLETE except the human-only items listed at the
-> bottom.** The code is committed and tagged `step-21-done` (commit SHA
-> recorded in the follow-up commit, same pattern as steps 19–20).
-> Staging is live and verified. Nothing is deployed to prod, the Google
-> Form is NOT submitted, and no PR was opened on `panaversity/learn-mcp`.
+> **✅ STAGING IS LIVE AGAIN as of Dec 9, 2026 ~01:46 PKT.**
+> The staging database died Dec 8 at 13:59 PKT (Neon branch expiry),
+> was rebuilt Dec 8 ~19:25 PKT (new branch, auto-delete Never), then
+> fixed twice (elicitation Dec 8 ~20:07, UUID-in-text Dec 9 ~01:16),
+> and finally re-verified end to end Dec 9 ~01:46 PKT: full test suite
+> 174 passed / 0 failed / 7 skipped (phase-a), live `/mcp` verify
+> 91 passed / 0 failed, audit log exactly 16 rows, and the full PO
+> lifecycle (draft → approved → sent) proven live in BOTH Claude and
+> ChatGPT. The Dec 9 client demo beats are all green — see the
+> verification table. The demo video is being assembled from the real
+> Dec 9 screenshots; the 5 acceptance tests are still PENDING (Carlo
+> must try each one himself).
+>
+> **Status: M0–M8 COMPLETE and verified (Dec 7, re-verified Dec 9).
+> CLIENT.md APPROVED Dec 8, 2026; price SETTLED ($49–$99/mo,
+> PKR 14,000–28,000/mo). M9–M10 human-only items REMAIN:** live demo,
+> 5 acceptance tests (all PENDING — Carlo must try each one himself),
+> `chatgpt.png` (cannot be produced from a real screenshot — see
+> Screenshots), defence #6 recording in Carlo's own voice, and pushing
+> the staging branch (tag `step-21-done` is pushed; the branch is behind
+> HEAD — see "Commit + tag"). The ≤3-minute final demo video IS DONE
+> Dec 9 (`demo/demo-video-PLACEHOLDER.mp4`, 1:40) and `claude.png`
+> IS DONE (plus 3 more Claude screens). Nothing is deployed to prod,
+> the Google Form is NOT submitted, and no PR was opened on
+> `panaversity/learn-mcp`.
 
 ## What this is
 
@@ -22,10 +42,11 @@ furniture distribution/retail business — see `CLIENT.md` in
 `~/workspace/hackathon-mcp/step-21-prep/`, which stays a DRAFT until the
 owner corrects and approves it).
 
-The client problem, in the owner's words (CLIENT.md §2, draft): stock is
-tracked by hand — a paper register, WhatsApp chats with the workshops,
-and memory. Nobody else knows the full picture when the owner is out.
-The product answers the same questions in a chat, from one ledger.
+The client problem, in the owner's words (CLIENT.md §2, approved
+Dec 8, 2026): stock is tracked by hand — a paper register, WhatsApp
+chats with the workshops, and memory. Nobody else knows the full
+picture when the owner is out. The product answers the same questions
+in a chat, from one ledger.
 
 ## What was built (M0–M8)
 
@@ -117,7 +138,15 @@ from the verified token, never from tool input. The check passes.
 | Eval prompt validation (`npm run evals`, part a) | Dec 8, 2026 | **25/25 prompts valid**; part (b) choice-only SKIP (no Anthropic key); part (c) live SKIP (no MCP token) |
 | Supplier-terms retrieval eval | M7 (recorded) | **12/12 with the test embedder**; could NOT be re-run Dec 8 — `NEON_URL` was not available in this session (no branch URL on disk) |
 | Live `/mcp` verify, staging (full OAuth for two users, 41 tools, 7 resources, stock + PO lifecycle, Alice/Bob isolation, audit log 16 rows) | Dec 7, 2026 17:39 PKT | **81 passed / 0 failed**, twice (first on version `c8904038`, again on the final `79b1f79a` after the rollback drill). Log: `~/workspace/hackathon-mcp/live-verify-step21-staging.log` |
-| Staging worker live check (M10) | Dec 8, 2026 ~10:32 PKT | GET `/` 200 with the step-21 banner; unauthenticated POST `/mcp` 401; deployed version confirmed `79b1f79a-14f7-482f-869c-7a0237b842e8` via `wrangler deployments list --env staging` |
+| Staging worker live check (M10) | Dec 8, 2026 ~10:32 PKT | GET `/` 200 with the step-21 banner; unauthenticated POST `/mcp` 401; deployed version confirmed `79b1f79a-14f7-482f-869c-7a0237b842e8` via `wrangler deployments list --env staging` — this check was BEFORE the branch expiry below |
+| Staging database probe (authenticated) | Dec 8, 2026 ~18:50 PKT | **DATABASE DEAD.** Worker up, auth/D1 alive (full OAuth flow works), but every Neon call fails: MCP `initialize` → HTTP 500, `tools/list` → 0 tools (was 41), `list_products`/`list_suppliers`/`create_product` → `-32603: password authentication failed for user 'stockroom_connector'`, `get_inventory_summary` → `Connection terminated unexpectedly`. No seed data reachable, no writes possible. Cause: the `step-21-capstone` Neon branch auto-deleted Dec 8 13:59 PKT; Hyperdrive points at a dead branch |
+| Staging rebuild (new branch + migrations + reseed + Hyperdrive + redeploy + re-verify) | Dec 8, 2026 ~19:25 PKT | **DONE — 81 passed / 0 failed.** New branch `step-21-capstone` (`br-square-flower-bd1cqupo`, parent `step-11`, auto-delete **Never**). Migrations 010–015 + 017–020 applied; seed verified (3 suppliers, 17 products, 50 movements, 4 POs). Test-side rate-limit fix only (61s sleep in the `adjust_stock` test; product limit untouched, no assertion changed) → phase-a 171/0/7. Hyperdrive re-created `b324d98225034b7cb977fb86569fc2a8` (caching OFF). Deployed version `08d51152-3b30-46ee-aa66-9ddf39836c13`. Live verify **81/0**. Log: `~/workspace/hackathon-mcp/live-verify-step21-staging-rebuild.log` |
+| Elicitation fix (plain-text confirmation fallback) | Dec 8, 2026 ~20:07 PKT | **DONE — 172 passed / 0 failed / 7 skipped (phase-a), live verify 81/0.** Root cause: MCP SDK v2.4.0 throws -32021 when a gated tool returns an elicitation form to a client that does not declare `elicitation.form` (Claude/ChatGPT web). Fix: `clientDeclaresElicitationForm()` in `src/request-state.ts` + plain-text `needs-confirmation-plain` path carrying the same sealed token; elicitation-capable clients keep the form path. No tool ungated, rate limit unchanged, sealed-token security preserved. Regression test added (`test/security.test.ts`). Hyperdrive re-synced in place (same config `b324d982…`). Deployed version `3bd6fc60-38e2-4251-b4de-21d6347ee29a`. Log: `~/workspace/hackathon-mcp/live-verify-step21-staging-elicitation-fix.log` |
+| UUID-in-text fix (PO + product IDs visible in list text) | Dec 9, 2026 ~01:16 PKT | **DONE — live verify 90 passed / 0 failed / 1 skipped.** Gap: `list_purchase_orders` / `list_products` text omitted the UUID/ID (only `structuredContent` carried it), so Claude/ChatGPT could not approve/send or receive stock. Fix: 4 display-only edits in `src/index.ts` — list + create text now ends `— ID: <uuid>`. No tool signatures, no rate limit, no state machine changed. 2 regression tests added (`test/inventory.test.ts`). Direct-MCP proof on throwaway orgs: product ID extracted from list text, stock received; PO UUID extracted from list text, submit → approve → send all succeed. Deployed version `97e8693f-592a-42bf-81c0-516d7139c72c`. Log: `~/workspace/hackathon-mcp/live-verify-step21-staging-po-uuid-fix.log`. Phase-a could NOT run at this point (`NEON_URL` unavailable in the session); Hyperdrive correctly NOT re-synced (no password rotation had happened). |
+| Client demo, first run (Claude + ChatGPT, staging `3bd6fc60`) | Dec 9, 2026 00:36–00:55 PKT | **MOST BEATS GREEN, Beat 3b FAILED HONESTLY.** Claude: stock check 3 sofas (Low) ✓, low-stock reorder suggestion ✓, PO-20261208-0001 drafted (2 sofas, Rs. 170,000) ✓, delivery as a DIRECT receipt (stock 3 → 5) ✓, KPI close (3 SKUs, 1 low, 1 open PO, 14 total) ✓. Beat 3b (approve/send) FAILED: `list_purchase_orders` text showed no UUID and `get_purchase_order` needs a UUID, so the PO stayed DRAFT. ChatGPT: Beat 1 first answered stale "3" from memory, corrected on re-ask to live 5. Evidence: thread PDFs + extracted PNGs in `screenshots-dec9/` (9 Claude pages, 2 ChatGPT pages, 1 server home). **ChatGPT PDF/PNG answers are BLANK** — the export shows "ChatGPT said:" labels but no answer text; do not present a blank-answer image as `chatgpt.png`. |
+| Client demo, re-run (Claude + ChatGPT, staging `97e8693f`) | Dec 9, 2026 01:18–01:24 PKT | **ALL BEATS GREEN.** Claude: PO UUID now visible in list text (`e7c68faa-eca1-452e-b81b-ec3540cb1b14`); submit → `pending_approval`, approve (sealed-token retry) → `approved`, send → `sent`. KPI re-verified: 3 SKUs, 1 low, 1 open PO, 14 total (5/5/4). ChatGPT: live 5 sofas (not the old 3), PO approved and sent at 8 Dec 2026 20:20 UTC (01:20 PKT Dec 9), received 0/2, KPI 3 SKUs / 1 low / 1 open PO / 14 total — matches Claude exactly. **Honest notes:** the 2 sofas were received as a DIRECT receipt (not against the PO), so the PO line received quantity is 0/2 and the PO must NOT be received against (would make 7 sofas). Unit cost Rs. 85,000 is a placeholder; stock value is 0 (no true unit cost recorded). ChatGPT embedded widgets timed out ("Get one purchase order timed out", etc.) but text answers were live and matched Claude. No new PDF/PNG file was saved by this re-run (the browser cannot write PNGs; its PDF reference did not land in the workspace) — the evidence is the exact answer text + the retained threads. |
+| Full test suite, real Neon branch (phase-a, `operator/phase-a-step21.sh`) | Dec 9, 2026 ~01:46 PKT | **14 files, 174 passed, 7 skipped, 0 failed, exit 0, 502.83s.** Expected 174/0/7 (172 baseline + 2 new UUID-in-text tests). No test skipped, loosened, or deleted. Log: `/tmp/phase-a-dec9.log` (also recorded in `~/workspace/hackathon-mcp/live-verify-step21-staging-phasea.log` run context). Carlo's live org verified UNCHANGED 3 times (before phase-a, after phase-a, after live verify): org `Z6j634dbuRTUnc23BUzaBf35rXlhoBta`, BED-DBL 5 ok, DIN-6S 4 ok, SOFA-3S 5 low = 14, PO-20261208-0001 still "sent". |
+| Hyperdrive re-sync + redeploy + live verify (after phase-a) | Dec 9, 2026 ~01:46 PKT | **DONE — live verify 91 passed / 0 failed / 0 skipped, exit 0.** Hyperdrive config `b324d98225034b7cb977fb86569fc2a8` updated IN PLACE (same id, caching OFF, user `stockroom_connector`; fresh connector password set in-process only). Phase-a was NOT re-run after the re-sync. Redeployed version `d75444c6-c9d7-4d59-ac33-5cb762f58387`, bound to Hyperdrive `b324d982…`. Live verify **91/0/0** (first run 86/5 — 4 were the known 20/min rate-limit window and 1 was a verify-harness bug using a nonexistent `status` column; only the harness was fixed — retry 65s + retry "no result on confirm", audit query corrected to `result`; no product code changed). **Audit log: exactly 16 rows** at the checkpoint (run-2 Alice org); a post-run direct query shows 21 (16 + 5 proof-phase writes) — consistent. Direct-MCP UUID proof on the redeployed staging: PASS (product ID + PO UUID from list text, submit → approve → send). Log: `~/workspace/hackathon-mcp/live-verify-step21-staging-phasea.log` |
 | Practice rollback (staging) | Dec 7, 2026 | Practiced: rolled back to `aff5b1c7`, then redeployed to `79b1f79a`; live verify re-run 81/0. Lesson recorded: secrets are versioned — a rollback must go to a version created AFTER the secrets were set (see RELEASE.md) |
 | Secret scan of the commit | Dec 8, 2026 (M10) | Clean — no connection strings, tokens, keys or `.dev.vars` in the tree (`.dev.vars` is gitignored) |
 
@@ -157,13 +186,30 @@ the staging deploy followed; see `RELEASE.md` for the release flow):
 
 ## Known limits + fallbacks
 
-- **Neon branch expiry — URGENT, Dec 8, 2026:** the
-  `step-21-capstone` branch auto-deletes **Dec 8 13:59 PKT** (today).
-  When it goes, the staging worker loses its database. Before the
-  Dec 12 demo it must be recreated (parent step-11, same name) and
-  migrations 000–015 + 017–020 reapplied; the staging Hyperdrive
-  config then needs a fresh connector password (phase-a re-run) or a
-  re-created Hyperdrive config. Do NOT demo against a dead branch.
+- **Neon branch expiry — HAPPENED Dec 8, 2026, REBUILT AND LIVE AGAIN
+  Dec 9:** the old `step-21-capstone` branch auto-deleted **Dec 8
+  13:59 PKT** and the staging database died with it (proven by the Dec
+  8 ~18:50 probe above). A NEW branch with the same name was created
+  Dec 8 18:50:21 PKT (ID `br-square-flower-bd1cqupo`, parent
+  `step-11`) with auto-delete set to **Never**, so it will not expire
+  again. The rebuild (migrations 000–015 + 017–020, reseed, Hyperdrive
+  re-sync, redeploy, full live re-verify 81/0) completed Dec 8
+  ~19:25 PKT, and staging has since been fixed twice (elicitation
+  Dec 8 ~20:07, UUID-in-text Dec 9 ~01:16) and fully re-verified
+  Dec 9 ~01:46 PKT (phase-a 174/0/7, live verify 91/0/0, audit log
+  16 rows, deployed version `d75444c6-c9d7-4d59-ac33-5cb762f58387`).
+  The project is now at its Neon branch limit (10/10) — a future
+  branch needs an old one removed or a plan upgrade. Do NOT demo
+  against a dead branch.
+- **Phase-a rotates the connector password — Hyperdrive must be
+  re-synced in place after every phase-a run** (same config id,
+  fresh connector password, `wrangler hyperdrive update`). The
+  phase-a password itself is not recoverable after the script exits,
+  so set a fresh one for Hyperdrive (see
+  `operator/hyperdrive-step21.sh`, which documents this). Do NOT
+  re-run phase-a after the re-sync, and do NOT delete + recreate the
+  Hyperdrive config (the account is at its 10-config limit and
+  `wrangler.jsonc` references the id).
 - **Prod deploy — BLOCKED (not approved):** no prod Neon branch, no
   CI production gate (fork has no `production` environment / required
   reviewers), no Carlo manual approval, and D1 is at 10/10 (creating
@@ -192,7 +238,9 @@ the staging deploy followed; see `RELEASE.md` for the release flow):
 - **Script:** `demo/DEMO-VIDEO-SCRIPT.md` — stock check → low-stock
   reorder → PO approval → delivery recorded, with timestamps and the
   exact plain-words prompts. The four beats were already proven live
-  on Dec 7 (live verify 81/0).
+  on Dec 7 (live verify 81/0), and again in the real clients on
+  Dec 9 (Claude + ChatGPT, PO approved + sent, stock 5/5/4 = 14 —
+  see the verification table).
 - **Video link:** the **complete walkthrough recording** is done (Dec 8,
   2:57, 1280×720): `~/workspace/hackathon-mcp/step-21-placeholders/step-21-full-walkthrough-PLACEHOLDER.mp4`
   — home page, sign-up/sign-in, OAuth consent, token, all 41 tools
@@ -203,10 +251,26 @@ the staging deploy followed; see `RELEASE.md` for the release flow):
   `~/workspace/hackathon-mcp/step-21-placeholders/VIDEO-NOTES.md`.
   Narration is the generic synthetic placeholder voice ("Aria") — Carlo
   records his own voice on Dec 10 and replaces it.
-- **The ≤3-minute final demo video (edited, per the script) is still
-  open for Dec 10** — this full walkthrough covers the same ground but
-  is the complete recording, not the edited final. Do not present this
-  walkthrough as the final demo video.
+- **The ≤3-minute final demo video (edited, per the script) is DONE
+  Dec 9:** `demo/demo-video-PLACEHOLDER.mp4` — 1:40 (100.4s),
+  1280×720, h264 + AAC, ~2.1 MB. It is an honest narrated slideshow
+  of the real Dec 9 client demo: title card → server home (Beat 0)
+  → stock check (Beat 1, 3 sofas) → low stock (Beat 2) → PO draft
+  (Beat 3a, PO-20261208-0001, 2 sofas, Rs. 170,000) → **STATUS CARD**
+  for Beat 3b (approve/send — no screenshot exists, so it is a
+  clearly-labelled card, not a faked screenshot) → delivery (Beat 4,
+  stock 3 → 5) → KPI close (3 SKUs, 1 low, 1 open PO, 14 total) →
+  end card. Narration is the Roman Urdu placeholder track (1:33,
+  generic synthetic "Helio", delayed 3s behind the title card). The
+  browser has no screen-recording tool, so this is honestly a
+  narrated walkthrough of real screenshots, not a screen recording.
+  Claude pages 1–4 (setup + product-ID troubleshooting) and page 7
+  (the Beat 3b approve/send FAILURE from the Dec 9 run, before the
+  UUID fix) were deliberately NOT used — page 7 would show the
+  opposite of what happened. ChatGPT's blank pages were NOT used.
+  The full walkthrough (2:57) was NOT reused or copied. Title and
+  end cards state the narration is PLACEHOLDER / generic synthetic
+  voice, not Carlo's voice; Carlo records his own voice Dec 10.
 - **Placeholder narration (rehearsal only) — Roman Urdu, primary:**
   `~/workspace/hackathon-mcp/step-21-placeholders/demo-narration-roman-urdu-PLACEHOLDER.mp3`
   (1:33, 246 words, generic synthetic voice "Helio" —
@@ -220,14 +284,13 @@ the staging deploy followed; see `RELEASE.md` for the release flow):
   of the same beats; its exact spoken wording was not re-verified
   against the script text. Same replacement rule as above.
 
-## Monthly price (PROPOSAL — not fixed)
+## Monthly price (SETTLED — approved by the owner Dec 8, 2026)
 
-**Proposed: $49–$99/month flat, invoiced** (not self-serve, no Stripe).
+**Settled: $49–$99/month flat, invoiced** (not self-serve, no Stripe).
 In PKR roughly **PKR 14,000–28,000/month** at ~280 PKR/USD — the rate
 moves, so the PKR figure is set when the price is agreed. One-time
-build + handover fee: to be agreed with the owner. **The owner + the
-client decide the number — it is NOT fixed here** (CLIENT.md §3,
-DESIGN.md §8).
+build + handover fee: to be agreed with the owner. **The owner
+approved this price Dec 8, 2026** (CLIENT.md §3).
 
 Reasoning (DESIGN.md §8, verified Dec 6 from official docs): one
 Inventory deployment for one small distributor fits entirely inside
@@ -268,9 +331,26 @@ serve — that is the margin.
 
 ## Screenshots
 
-- `claude.png` / `chatgpt.png` — [NOT TAKEN YET. They need live
-  Claude/ChatGPT sessions (parent browser tasks), ≥3 different screens
-  in both clients. Do not fabricate them.]
+- `claude.png` — **DONE Dec 9.** `claude-dec9-page-9.png` (KPI close:
+  3 SKUs, 1 low, 1 open PO, 14 total — the completed demo state),
+  935×1210, from the real Dec 9 Claude thread. Additional Claude
+  screens in the same folder: `claude-stock-check.png` (page 5,
+  Beats 1–2), `claude-po-draft.png` (page 6, Beat 3a),
+  `claude-delivery.png` (page 8, Beat 4), `server-home.png`
+  (server home, Beat 0). The full set of 9 Claude pages + server
+  home + 2 ChatGPT pages is in `screenshots-dec9/`.
+- `chatgpt.png` — **CANNOT BE PRODUCED from a real screenshot.**
+  The ChatGPT pages (`chatgpt-dec9-page-1.png`, `page-2.png`) are
+  BLANK — the PDF export shows "ChatGPT said:" labels but no answer
+  text — so they must NOT be presented as `chatgpt.png`. The Dec 9
+  re-run's approve/send has no image file (the browser cannot write
+  PNGs and its PDF reference did not land in the workspace); its
+  evidence is the exact answer text (in the verification table
+  above) + the retained threads. Do NOT fabricate a ChatGPT
+  screenshot. The ChatGPT demo is proven by exact answer text that
+  matches Claude's live verification (5 sofas, PO approved + sent,
+  KPI 3/1/1/14), and the demo video's end card states the KPI was
+  verified in Claude and ChatGPT.
 
 ## Defence #6 (≤10 min, Carlo's voice)
 
@@ -325,22 +405,40 @@ serve — that is the margin.
 
 ## Acceptance tests + client validation — NOT DONE (human-only)
 
-CLIENT.md stays a DRAFT. The 5 acceptance tests (CLIENT.md §5) are
-**NOT YET TESTED** — the live demo is Dec 12, 2026, and the tests are
-marked passed/failed only after the owner tries each one live. No test
-is marked passed here, no client quote is recorded here, and no demo
-feedback exists yet. The demo (§4) and the price decision are the two
-remaining M9–M10 human items, with the defence recording and the
-screenshots.
+CLIENT.md is **APPROVED** (Dec 8, 2026 — interview answers and price).
+The 5 acceptance tests (CLIENT.md §5) are **all PENDING** — the live
+demo has not happened yet (staging is green again Dec 9, so the demo
+can now be scheduled), and the tests are marked passed/failed only
+after the owner tries each one live. No test is marked passed here, no
+client quote is recorded here, and no demo feedback exists yet. The
+Dec 9 client-demo beats (run by the assistant's browser in Claude +
+ChatGPT, not by Carlo) prove the product works in both clients — they
+are NOT acceptance tests and do not mark any test passed. The demo
+(§4) is the remaining M9 human item, with the final demo video, the
+screenshots, and the defence recording.
 
 ## Commit + tag
 
-- **Commit:** `5897fa719119e2e8d4c09ed2ecba54a6ec5637e4` (pushed Dec 8,
-  2026; this SHA recorded in the follow-up commit, same pattern as
-  steps 19–20)
-- **Tag:** `step-21-done`
-- **Branch:** `staging/main` on the staging fork
-  (`jackkaha/learn-mcp`); fork `main` untouched at `2201172`.
+- **Commit:** `5897fa719119e2e8d4c09ed2ecba54a6ec5637e4` (step-21
+  capstone code). Follow-up commits after it (all local, Dec 8):
+  `4c40f09` (record SHA + tag in NOTES.md), `0c5309a` (record
+  walkthrough + placeholder narration), `1fe7464` (label placeholder
+  voice tracks). HEAD is `1fe7464`.
+- **Tag:** `step-21-done` → `5897fa7`. The tag IS pushed to the fork
+  (verified Dec 8 via `git ls-remote --tags origin`).
+- **Branch push — NOT DONE YET (parent's job after the final video
+  + NOTES.md / REVIEW.md updates are committed):** no remote branch
+  contains the step-21 commits yet; `origin/staging/main` is behind
+  HEAD. Uncommitted changes (verified Dec 9 ~01:46 PKT) now include
+  the elicitation fix (`src/request-state.ts`, `src/index.ts`,
+  `test/helpers.ts`, `test/security.test.ts`), the UUID-in-text fix
+  (`src/index.ts`, `test/inventory.test.ts`), the Hyperdrive id in
+  `wrangler.jsonc`, this NOTES.md, the demo script
+  (`demo/DEMO-VIDEO-SCRIPT-ROMAN-URDU.md`, untracked) and the Dec 9
+  screenshots (`screenshots-dec9/`, untracked). The parent pushes the
+  branch (and these edits, once committed) to the fork's
+  `staging/main`. Fork `main` is untouched at `2201172`
+  (verified Dec 8: `origin/main` head is `2201172`).
 - **No force-push, no PR on `panaversity/learn-mcp`, no Google Form
   submission.** The form is submitted only after Carlo provides his
   main GitHub account and migrates/pushes the final verified codebase.

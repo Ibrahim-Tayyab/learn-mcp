@@ -1501,10 +1501,12 @@ function createServer(caller: Caller): McpServer {
   // Run this in every destructive tool after the rate limit and the
   // permission check, before any write. It returns null when the call
   // is confirmed and may execute, and the result to return as-is
-  // otherwise: the input_required elicitation on the first call, a
-  // plain "declined — nothing was done" when the user says no, or a
-  // tool error when the confirmation is missing, tampered, expired or
-  // for another tool/company/user/arguments. `args` is the call's
+  // otherwise: the input_required elicitation on the first call (or the
+  // same confirmation as plain text when the client does not declare
+  // elicitation — the SDK would fail the form with -32021 before the
+  // client ever saw the token), a plain "declined — nothing was done"
+  // when the user says no, or a tool error when the confirmation is
+  // missing, tampered, expired or for another tool/company/user/arguments. `args` is the call's
   // arguments WITHOUT confirmationToken (the caller strips it first —
   // the sealed payload must match the first call's arguments exactly).
   // Without the HMAC key there is no codec, so the tool fails closed
@@ -1536,6 +1538,15 @@ function createServer(caller: Caller): McpServer {
     });
     if (outcome.status === "confirmed") return null;
     if (outcome.status === "needs-confirmation") return outcome.result;
+    if (outcome.status === "needs-confirmation-plain") {
+      // The client cannot show the elicitation form, so the
+      // confirmation travels as plain text. It goes through the error
+      // channel, like a decline: a success result would need the
+      // tool's structuredContent, which the gate cannot fabricate —
+      // and the model reads the token from the message and retries
+      // with confirmationToken.
+      return toolError(outcome.message);
+    }
     if (outcome.status === "declined") {
       // A decline is a clean user choice, not a failure — but it is
       // rendered through the error channel anyway: a success result
@@ -2316,7 +2327,8 @@ function createServer(caller: Caller): McpServer {
                       .map(
                         (p) =>
                           `- ${p.sku} ${p.name}: ${p.onHand} on hand, ${p.status}` +
-                          (p.salePrice !== null ? `, sale ${p.salePrice}` : ""),
+                          (p.salePrice !== null ? `, sale ${p.salePrice}` : "") +
+                          ` — ID: ${p.id}`,
                       )
                       .join("\n")}`,
             },
@@ -2436,7 +2448,7 @@ function createServer(caller: Caller): McpServer {
           }),
         );
         await recordAudit(env, caller, "create_product", "ok", product.id);
-        const summary = `Created product ${product.sku} ${product.name}.`;
+        const summary = `Created product ${product.sku} ${product.name} — ID: ${product.id}.`;
         return {
           content: [{ type: "text", text: summary }],
           structuredContent: { product, summary },
@@ -2997,6 +3009,7 @@ function createServer(caller: Caller): McpServer {
         );
         const summary =
           `Created draft purchase order ${purchaseOrder.poNumber} ` +
+          `— ID: ${purchaseOrder.id} ` +
           `(${purchaseOrder.lines.length} line(s), total ${purchaseOrder.total}).`;
         return {
           content: [{ type: "text", text: summary }],
@@ -3412,7 +3425,7 @@ function createServer(caller: Caller): McpServer {
                   : `${summary}\n${pos
                       .map(
                         (po) =>
-                          `- ${po.poNumber} (${po.status}) from ${po.supplierName ?? "unknown supplier"}`,
+                          `- ${po.poNumber} (${po.status}) from ${po.supplierName ?? "unknown supplier"} — ID: ${po.id}`,
                       )
                       .join("\n")}`,
             },
