@@ -193,9 +193,20 @@ the staging deploy followed; see `RELEASE.md` for the release flow):
   reorder → PO approval → delivery recorded, with timestamps and the
   exact plain-words prompts. The four beats were already proven live
   on Dec 7 (live verify 81/0).
-- **Video link:** [NOT RECORDED YET — remaining item for Dec 10.
-  A screen recording of the app running in Claude/ChatGPT against
-  staging, ≤3 min. Do not fill this in until it exists.]
+- **Video link:** the **complete walkthrough recording** is done (Dec 8,
+  2:57, 1280×720): `~/workspace/hackathon-mcp/step-21-placeholders/step-21-full-walkthrough-PLACEHOLDER.mp4`
+  — home page, sign-up/sign-in, OAuth consent, token, all 41 tools
+  exercised live (supplier, products, stock movements, stock levels,
+  widgets, summary, low stock, PO draft + lifecycle, supplier-terms
+  search, CSV import, weekly-reorder skill, tenant isolation), with
+  timestamps and honest notes in
+  `~/workspace/hackathon-mcp/step-21-placeholders/VIDEO-NOTES.md`.
+  Narration is the generic synthetic placeholder voice ("Aria") — Carlo
+  records his own voice on Dec 10 and replaces it.
+- **The ≤3-minute final demo video (edited, per the script) is still
+  open for Dec 10** — this full walkthrough covers the same ground but
+  is the complete recording, not the edited final. Do not present this
+  walkthrough as the final demo video.
 - **Placeholder narration (rehearsal only):**
   `~/workspace/hackathon-mcp/step-21-placeholders/demo-narration-PLACEHOLDER.mp3`
   (1:21, generic synthetic voice "Aria"). Rehearsal only — Carlo
