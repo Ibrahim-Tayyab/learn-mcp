@@ -449,6 +449,17 @@ screenshots, and the defence recording.
   also pushed; HEAD is now `2fb3e69` and remote `staging/main` is
   `2fb3e69` (verified live via `git ls-remote` Dec 9 ~02:05 PKT);
   the working tree is clean.
+- **Fast-finish push — DONE Dec 9 ~02:10 PKT.** Commit `571f522`
+  ("step-21: record Dec 9 re-confirmation (CLIENT.md + price range)
+  and staging re-verify", NOTES.md only: Dec 9 "All all approved"
+  re-confirmation, staging re-verified live Dec 9 ~02:06 PKT, header
+  + screenshots + verification-table updates) pushed to the fork's
+  `staging/main` via `push_step.py` (commit-only, no new tag).
+  Remote `staging/main` is now at
+  `571f522b209633fd1dafd7e959d0600118880a3c` (verified live via
+  `git ls-remote`); tag `step-21-done` still points at `5897fa7`;
+  fork `main` untouched at `2201172`. No force-push, no PR, no
+  Google Form.
 - **No force-push, no PR on `panaversity/learn-mcp`, no Google Form
   submission.** The form is submitted only after Carlo provides his
   main GitHub account and migrates/pushes the final verified codebase.
