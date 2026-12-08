@@ -274,6 +274,12 @@ in every client.
       the fallback `list_recent_events` to be what runs) and in ChatGPT
       (webhook-only) — plus `claude.png` / `chatgpt.png` (parent browser
       work). Defence #4 for step 15 is Carlo's voice, human-only.
+      Placeholder voice (rehearsal only):
+      `~/workspace/hackathon-mcp/defence-scripts/audio/defence-04-roman-urdu-reference-helio-PLACEHOLDER.mp3`
+      (2:53, Roman Urdu, generic synthetic voice "Helio" —
+      `avocado_v2:MAI_03`, rendered Dec 7, 2026). PLACEHOLDER — Carlo
+      records his own voice on Dec 10 and replaces it. Never a clone
+      of Carlo's voice, never submitted as the defence.
 - [ ] Step 16: Neon — delete the step-15 branch (just-completed leaf),
       create step-16 from step-11; D1 — delete learn-mcp-step-06-auth
       (10/10 full, step-16-auth does not exist); Hyperdrive — delete the

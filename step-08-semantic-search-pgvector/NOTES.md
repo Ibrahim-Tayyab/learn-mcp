@@ -267,3 +267,11 @@ tag `step-08-done` + push (this commit).
 Step 08 is a milestone step: the ≤5 min defence recording (one tool
 end to end + one tenant-isolation decision, in Carlo's own words) is
 still open — human-only, record and link here.
+
+**Placeholder voice (rehearsal only):**
+`~/workspace/hackathon-mcp/defence-scripts/audio/defence-02-roman-urdu-reference-helio-PLACEHOLDER.mp3`
+(3:04, Roman Urdu, generic synthetic voice "Helio" —
+`avocado_v2:MAI_03`, rendered Dec 7, 2026 from
+`~/workspace/hackathon-mcp/defence-scripts/defence-02-roman-urdu.txt`).
+PLACEHOLDER — Carlo records his own voice on Dec 10 and replaces it.
+Never a clone of Carlo's voice, never submitted as the defence.

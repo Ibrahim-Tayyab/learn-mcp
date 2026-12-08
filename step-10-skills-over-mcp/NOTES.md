@@ -169,3 +169,11 @@ Step 10 is a milestone step: the ≤5 min defence recording (it works, one
 tool end to end, one tenant-isolation decision, one change made, in
 Carlo's own words) is **still open — human-only**. Link it here when
 recorded. Step 08's defence is also still open.
+
+**Placeholder voice (rehearsal only):**
+`~/workspace/hackathon-mcp/defence-scripts/audio/defence-03-roman-urdu-reference-helio-PLACEHOLDER.mp3`
+(2:49, Roman Urdu, generic synthetic voice "Helio" —
+`avocado_v2:MAI_03`, rendered Dec 7, 2026 from
+`~/workspace/hackathon-mcp/defence-scripts/defence-03-roman-urdu.txt`).
+PLACEHOLDER — Carlo records his own voice on Dec 10 and replaces it.
+Never a clone of Carlo's voice, never submitted as the defence.

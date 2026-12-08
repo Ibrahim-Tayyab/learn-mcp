@@ -208,6 +208,13 @@ npm run deploy      # needs `wrangler login` (Cloudflare account) — not done y
   and live client sessions.
 - **No project-defence recording yet** — see DEFENCE.md for the prepared
   script; the recording needs a live session.
+- **Placeholder voice (rehearsal only):**
+  `~/workspace/hackathon-mcp/defence-scripts/audio/defence-01-roman-urdu-reference-helio-PLACEHOLDER.mp3`
+  (2:42, Roman Urdu, generic synthetic voice "Helio" —
+  `avocado_v2:MAI_03`, rendered Dec 7, 2026 from
+  `~/workspace/hackathon-mcp/defence-scripts/defence-01-roman-urdu.txt`).
+  PLACEHOLDER — Carlo records his own voice on Dec 10 and replaces it.
+  Never a clone of Carlo's voice, never submitted as the defence.
 - **Multi-company users:** `resolveCaller()` uses the user's first
   (oldest) membership, so a user in several companies always acts as
   their first one. There is no switch-company tool (per AGENTS.md there

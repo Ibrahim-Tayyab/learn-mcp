@@ -207,11 +207,18 @@ the staging deploy followed; see `RELEASE.md` for the release flow):
   open for Dec 10** — this full walkthrough covers the same ground but
   is the complete recording, not the edited final. Do not present this
   walkthrough as the final demo video.
-- **Placeholder narration (rehearsal only):**
+- **Placeholder narration (rehearsal only) — Roman Urdu, primary:**
+  `~/workspace/hackathon-mcp/step-21-placeholders/demo-narration-roman-urdu-PLACEHOLDER.mp3`
+  (1:33, 246 words, generic synthetic voice "Helio" —
+  `avocado_v2:MAI_03`, rendered Dec 8, 2026 from
+  `demo-narration-roman-urdu.txt`). Rehearsal only — Carlo records
+  his own voice on Dec 10 and replaces it. Nothing with a generated
+  voice is submitted.
+- **Placeholder narration (rehearsal only) — English, alternate:**
   `~/workspace/hackathon-mcp/step-21-placeholders/demo-narration-PLACEHOLDER.mp3`
-  (1:21, generic synthetic voice "Aria"). Rehearsal only — Carlo
-  records his own voice on Dec 10 and replaces it. Nothing with a
-  generated voice is submitted.
+  (1:21, generic synthetic voice "Aria"). A condensed rehearsal read
+  of the same beats; its exact spoken wording was not re-verified
+  against the script text. Same replacement rule as above.
 
 ## Monthly price (PROPOSAL — not fixed)
 
@@ -276,10 +283,45 @@ serve — that is the margin.
 - **Recording link:** [NOT RECORDED YET — Carlo records his own voice
   on Dec 10 and replaces the placeholder. Do not fill this in until it
   exists.]
-- **Placeholder narration (rehearsal only):**
+- **Placeholder narration (rehearsal only) — Roman Urdu, primary:**
+  `~/workspace/hackathon-mcp/defence-scripts/audio/defence-06-roman-urdu-reference-helio-PLACEHOLDER.mp3`
+  (4:39, generic synthetic voice "Helio" — `avocado_v2:MAI_03`,
+  rendered Dec 7, 2026 from
+  `~/workspace/hackathon-mcp/defence-scripts/defence-06-roman-urdu.txt`).
+  Rehearsal only — NEVER a clone of Carlo's voice, never submitted as
+  the defence. Carlo records his own voice on Dec 10 and replaces it.
+- **Placeholder narration (rehearsal only) — English, alternate:**
   `~/workspace/hackathon-mcp/step-21-placeholders/defence-narration-PLACEHOLDER.mp3`
-  (1:55, generic synthetic voice "Aria"). Rehearsal only — NEVER a
-  clone of Carlo's voice, never submitted as the defence.
+  (1:55, generic synthetic voice "Aria"). Same replacement rule.
+- **Placeholder voice tracks for ALL defences (rehearsal only):**
+  every defence has a Roman Urdu placeholder track in the same
+  generic synthetic voice ("Helio", `avocado_v2:MAI_03`) — verified
+  Dec 8, 2026: each file decodes fully, and its duration matches its
+  script at a normal speaking rate (see
+  `~/workspace/hackathon-mcp/defence-scripts/`). None of these is
+  Carlo's voice — his own saved voice is a different voice ID
+  (`avocado_v2:qvd_04911`); these tracks do not sound like him.
+  **All are PLACEHOLDER — Carlo records his own voice on Dec 10 and
+  replaces every one before anything is submitted.**
+  | Defence | Step | Limit | Roman Urdu placeholder track | Length |
+  |---|---|---|---|---|
+  | #1 | 04 | ≤5 min | `defence-scripts/audio/defence-01-roman-urdu-reference-helio-PLACEHOLDER.mp3` | 2:42 |
+  | #2 | 08 | ≤5 min | `defence-scripts/audio/defence-02-roman-urdu-reference-helio-PLACEHOLDER.mp3` | 3:04 |
+  | #3 | 10 | ≤5 min | `defence-scripts/audio/defence-03-roman-urdu-reference-helio-PLACEHOLDER.mp3` | 2:49 |
+  | #4 | 15 | ≤5 min | `defence-scripts/audio/defence-04-roman-urdu-reference-helio-PLACEHOLDER.mp3` | 2:53 |
+  | #5 | 18 | ≤5 min | `defence-scripts/audio/defence-05-roman-urdu-reference-helio-PLACEHOLDER.mp3` | 3:01 |
+  | #6 | 21 | ≤10 min | `defence-scripts/audio/defence-06-roman-urdu-reference-helio-PLACEHOLDER.mp3` | 4:39 |
+  | Interview rehearsal | — | — | `defence-scripts/audio/interview-roman-urdu-reference-helio-PLACEHOLDER.mp3` | 5:17 |
+  | Demo narration | 21 | ≤3 min | `step-21-placeholders/demo-narration-roman-urdu-PLACEHOLDER.mp3` | 1:33 |
+  | Walkthrough narration | 21 | — | `step-21-placeholders/step-21-full-walkthrough-narration-PLACEHOLDER.mp3` (English, "Aria") | 2:57 |
+  English reference versions of the same scripts exist in the same
+  folder (`defence-0X-reference-helio-PLACEHOLDER.mp3`,
+  `defence-0X-stepNN-PLACEHOLDER.mp3`, `interview-reference-helio-PLACEHOLDER.mp3`) —
+  same voice, same replacement rule. The Urdu narration text for the
+  walkthrough is saved as text at
+  `~/workspace/hackathon-mcp/walkthrough/narration-ur.txt` (the TTS
+  engine does not support Urdu script, so the recorded walkthrough
+  narration is English; Carlo can record it in Urdu on Dec 10).
 
 ## Acceptance tests + client validation — NOT DONE (human-only)
 

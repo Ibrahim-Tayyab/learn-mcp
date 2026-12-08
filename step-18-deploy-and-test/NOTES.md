@@ -200,7 +200,13 @@ verification.**
 - Custom-domain decision (Q1) + DNS if an owned domain is used.
 - Manual approval gate: approve the prod deploy in GitHub (or chat).
 - Step 18 defence #5 (≤5 min) — Carlo's voice, human-only, not
-  written here.
+  written here. Placeholder voice (rehearsal only):
+  `~/workspace/hackathon-mcp/defence-scripts/audio/defence-05-roman-urdu-reference-helio-PLACEHOLDER.mp3`
+  (3:01, Roman Urdu, generic synthetic voice "Helio" —
+  `avocado_v2:MAI_03`, rendered Dec 7, 2026 from
+  `~/workspace/hackathon-mcp/defence-scripts/defence-05-roman-urdu.txt`).
+  PLACEHOLDER — Carlo records his own voice on Dec 10 and replaces it.
+  Never a clone of Carlo's voice, never submitted as the defence.
 - Step 18 screenshots: `claude.png` / `chatgpt.png` in the step
   folder (parent browser tasks).
 
