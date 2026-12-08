@@ -18,16 +18,20 @@
 > must try each one himself).
 >
 > **Status: M0–M8 COMPLETE and verified (Dec 7, re-verified Dec 9).
-> CLIENT.md APPROVED Dec 8, 2026; price SETTLED ($49–$99/mo,
-> PKR 14,000–28,000/mo). M9–M10 human-only items REMAIN:** live demo,
-> 5 acceptance tests (all PENDING — Carlo must try each one himself),
-> `chatgpt.png` (cannot be produced from a real screenshot — see
-> Screenshots), defence #6 recording in Carlo's own voice, and pushing
-> the staging branch (tag `step-21-done` is pushed; the branch is behind
-> HEAD — see "Commit + tag"). The ≤3-minute final demo video IS DONE
-> Dec 9 (`demo/demo-video-PLACEHOLDER.mp4`, 1:40) and `claude.png`
-> IS DONE (plus 3 more Claude screens). Nothing is deployed to prod,
-> the Google Form is NOT submitted, and no PR was opened on
+> CLIENT.md APPROVED Dec 8, 2026 and re-confirmed Dec 9 ~02:04 PKT
+> (voice call — Carlo: "All all approved"); price SETTLED as the
+> $49–$99/mo range (PKR 14,000–28,000/mo). Staging re-verified live
+> Dec 9 ~02:05 PKT (GET / 200; POST /mcp returns proper JSON-RPC
+> "missing authorization header"). M9–M10 human-only items REMAIN:**
+> live demo, 5 acceptance tests (all PENDING — Carlo must try each
+> one himself), `chatgpt.png` (cannot be produced from a real
+> screenshot — both ChatGPT export pages re-viewed Dec 9 ~02:05 and
+> confirmed blank — see Screenshots), defence #6 recording in Carlo's
+> own voice. The ≤3-minute final demo video IS DONE Dec 9
+> (`demo/demo-video-PLACEHOLDER.mp4`, 1:40) and `claude.png`
+> IS DONE (plus 3 more Claude screens). Staging branch push is DONE
+> (staging/main `2fb3e69`, verified live). Nothing is deployed to
+> prod, the Google Form is NOT submitted, and no PR was opened on
 > `panaversity/learn-mcp`.
 
 ## What this is
@@ -147,6 +151,7 @@ from the verified token, never from tool input. The check passes.
 | Client demo, re-run (Claude + ChatGPT, staging `97e8693f`) | Dec 9, 2026 01:18–01:24 PKT | **ALL BEATS GREEN.** Claude: PO UUID now visible in list text (`e7c68faa-eca1-452e-b81b-ec3540cb1b14`); submit → `pending_approval`, approve (sealed-token retry) → `approved`, send → `sent`. KPI re-verified: 3 SKUs, 1 low, 1 open PO, 14 total (5/5/4). ChatGPT: live 5 sofas (not the old 3), PO approved and sent at 8 Dec 2026 20:20 UTC (01:20 PKT Dec 9), received 0/2, KPI 3 SKUs / 1 low / 1 open PO / 14 total — matches Claude exactly. **Honest notes:** the 2 sofas were received as a DIRECT receipt (not against the PO), so the PO line received quantity is 0/2 and the PO must NOT be received against (would make 7 sofas). Unit cost Rs. 85,000 is a placeholder; stock value is 0 (no true unit cost recorded). ChatGPT embedded widgets timed out ("Get one purchase order timed out", etc.) but text answers were live and matched Claude. No new PDF/PNG file was saved by this re-run (the browser cannot write PNGs; its PDF reference did not land in the workspace) — the evidence is the exact answer text + the retained threads. |
 | Full test suite, real Neon branch (phase-a, `operator/phase-a-step21.sh`) | Dec 9, 2026 ~01:46 PKT | **14 files, 174 passed, 7 skipped, 0 failed, exit 0, 502.83s.** Expected 174/0/7 (172 baseline + 2 new UUID-in-text tests). No test skipped, loosened, or deleted. Log: `/tmp/phase-a-dec9.log` (also recorded in `~/workspace/hackathon-mcp/live-verify-step21-staging-phasea.log` run context). Carlo's live org verified UNCHANGED 3 times (before phase-a, after phase-a, after live verify): org `Z6j634dbuRTUnc23BUzaBf35rXlhoBta`, BED-DBL 5 ok, DIN-6S 4 ok, SOFA-3S 5 low = 14, PO-20261208-0001 still "sent". |
 | Hyperdrive re-sync + redeploy + live verify (after phase-a) | Dec 9, 2026 ~01:46 PKT | **DONE — live verify 91 passed / 0 failed / 0 skipped, exit 0.** Hyperdrive config `b324d98225034b7cb977fb86569fc2a8` updated IN PLACE (same id, caching OFF, user `stockroom_connector`; fresh connector password set in-process only). Phase-a was NOT re-run after the re-sync. Redeployed version `d75444c6-c9d7-4d59-ac33-5cb762f58387`, bound to Hyperdrive `b324d982…`. Live verify **91/0/0** (first run 86/5 — 4 were the known 20/min rate-limit window and 1 was a verify-harness bug using a nonexistent `status` column; only the harness was fixed — retry 65s + retry "no result on confirm", audit query corrected to `result`; no product code changed). **Audit log: exactly 16 rows** at the checkpoint (run-2 Alice org); a post-run direct query shows 21 (16 + 5 proof-phase writes) — consistent. Direct-MCP UUID proof on the redeployed staging: PASS (product ID + PO UUID from list text, submit → approve → send). Log: `~/workspace/hackathon-mcp/live-verify-step21-staging-phasea.log` |
+| Staging live re-verify (fast finish) | Dec 9, 2026 ~02:06 PKT | **LIVE.** GET `/` 200 with the step-21 banner ("Stockroom MCP server (step 21 — capstone: Stockroom Inventory...)"); unauthenticated POST `/mcp` returns proper JSON-RPC `-32000 "missing authorization header"`. Carlo re-confirmed CLIENT.md + the $49–$99/mo price range on a voice call ~02:04 PKT ("All all approved"). No code changed in this check. |
 | Practice rollback (staging) | Dec 7, 2026 | Practiced: rolled back to `aff5b1c7`, then redeployed to `79b1f79a`; live verify re-run 81/0. Lesson recorded: secrets are versioned — a rollback must go to a version created AFTER the secrets were set (see RELEASE.md) |
 | Secret scan of the commit | Dec 8, 2026 (M10) | Clean — no connection strings, tokens, keys or `.dev.vars` in the tree (`.dev.vars` is gitignored) |
 
@@ -342,12 +347,15 @@ serve — that is the margin.
 - `chatgpt.png` — **CANNOT BE PRODUCED from a real screenshot.**
   The ChatGPT pages (`chatgpt-dec9-page-1.png`, `page-2.png`) are
   BLANK — the PDF export shows "ChatGPT said:" labels but no answer
-  text — so they must NOT be presented as `chatgpt.png`. The Dec 9
-  re-run's approve/send has no image file (the browser cannot write
+  text — so they must NOT be presented as `chatgpt.png`. Re-verified
+  by direct viewing Dec 9 ~02:05 PKT: both pages confirmed blank.
+  The Dec 9 re-run's approve/send has no image file (the browser cannot write
   PNGs and its PDF reference did not land in the workspace); its
   evidence is the exact answer text (in the verification table
-  above) + the retained threads. Do NOT fabricate a ChatGPT
-  screenshot. The ChatGPT demo is proven by exact answer text that
+  above) + the retained threads. A real `chatgpt.png` needs a live
+  ChatGPT session with a working export/screenshot (parent-agent
+  browser task — a subagent cannot run live browser sessions).
+  Do NOT fabricate a ChatGPT screenshot. The ChatGPT demo is proven by exact answer text that
   matches Claude's live verification (5 sofas, PO approved + sent,
   KPI 3/1/1/14), and the demo video's end card states the KPI was
   verified in Claude and ChatGPT.
@@ -423,7 +431,9 @@ screenshots, and the defence recording.
   capstone code). Follow-up commits after it (all local, Dec 8):
   `4c40f09` (record SHA + tag in NOTES.md), `0c5309a` (record
   walkthrough + placeholder narration), `1fe7464` (label placeholder
-  voice tracks). HEAD was `1fe7464`.
+  voice tracks). HEAD was `1fe7464`; follow-up `2fb3e69` (record push
+  of `9ec05df` in NOTES.md) is the current HEAD and is pushed
+  (verified live via `git ls-remote`: staging/main `2fb3e69`).
 - **Tag:** `step-21-done` → `5897fa7`. The tag IS pushed to the fork
   (verified Dec 8 via `git ls-remote --tags origin`).
 - **Branch push — DONE Dec 9 ~02:02 PKT.** New commit `9ec05df`
@@ -435,7 +445,10 @@ screenshots, and the defence recording.
   `git ls-remote` + `git fetch`). No tag was created for this push
   (the `step-21-done` tag already points at `5897fa7`). Fork `main`
   is untouched at `2201172` (verified in the same push output).
-  HEAD is now `9ec05df`; the working tree is clean.
+  Follow-up commit `2fb3e69` recorded this push in NOTES.md and is
+  also pushed; HEAD is now `2fb3e69` and remote `staging/main` is
+  `2fb3e69` (verified live via `git ls-remote` Dec 9 ~02:05 PKT);
+  the working tree is clean.
 - **No force-push, no PR on `panaversity/learn-mcp`, no Google Form
   submission.** The form is submitted only after Carlo provides his
   main GitHub account and migrates/pushes the final verified codebase.
