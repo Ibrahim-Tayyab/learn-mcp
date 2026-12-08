@@ -282,9 +282,9 @@ screenshots.
 
 ## Commit + tag
 
-- **Commit:** (filled in by the follow-up commit, same pattern as
-  steps 19–20 — the SHA of the step-21 commit, recorded here after
-  the push)
+- **Commit:** `5897fa719119e2e8d4c09ed2ecba54a6ec5637e4` (pushed Dec 8,
+  2026; this SHA recorded in the follow-up commit, same pattern as
+  steps 19–20)
 - **Tag:** `step-21-done`
 - **Branch:** `staging/main` on the staging fork
   (`jackkaha/learn-mcp`); fork `main` untouched at `2201172`.
