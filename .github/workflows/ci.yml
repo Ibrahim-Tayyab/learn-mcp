@@ -92,6 +92,40 @@ jobs:
         # during the live build, so no deploy is attempted here.
         run: node scripts/check-wrangler-jsonc.mjs wrangler.jsonc
 
+  step-21:
+    # Step 21 (M7) — the capstone. Same $0, secret-free shape as
+    # step-17/18: no Neon database, no Anthropic key, no Cloudflare
+    # account. The tests that need a real database skip themselves when
+    # NEON_TEST_URL is absent; `npm run evals` runs only its keyless
+    # validation part without ANTHROPIC_API_KEY. No deploy job: staging
+    # deploy is M8 work and prod is not approved.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-21-capstone-mcp-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # The version this step was built and tested with locally.
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests (offline — real-DB blocks skip without NEON_TEST_URL)
+        run: npm test
+      - name: Eval prompt validation (keyless part only)
+        run: npm run evals
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - name: Wrangler config check (envs parse, no step-19 IDs left)
+        # JSONC parse only — the staging/prod TODO IDs are filled in
+        # during the live build, so no deploy is attempted here.
+        run: node scripts/check-wrangler-jsonc.mjs wrangler.jsonc
+
   deploy-staging:
     needs: [step-17, step-18]
     if: github.event_name == 'push'
