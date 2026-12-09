@@ -500,6 +500,31 @@ quote is invented.
   `git ls-remote`); tag `step-21-done` still points at `5897fa7`;
   fork `main` untouched at `2201172`. No force-push, no PR, no
   Google Form.
+- **Live Claude demo — Dec 9 ~22:46–22:53 PKT (browser, Claude Free
+  account "Demoo").** Ran the acceptance flow live in claude.ai with
+  the staging MCP connected ("Stockroom Inventory",
+  https://learn-mcp-step-21-staging.caruseibu.workers.dev/mcp):
+  (a) sofa stock SOFA-3S 5 on hand, status low; (b) low-stock list,
+  only SOFA-3S low, suggested order 3; (c) PO-20261209-0004 created
+  (3 × SOFA-3S at 85,000, total 255,000), submitted, approved as
+  manager, sent to Karachi Furniture Workshop; (d) PO-linked receive
+  failed live (the receive tool needs the order line's own ID, which
+  Stockroom does not expose to Claude), so the delivery was recorded
+  as a direct purchase receipt — stock 5 → 8, no longer low. HONEST
+  CAVEATS: the PO still shows "sent, 0/3 received" — the direct
+  receipt is not linked to the order line, so do NOT record the same
+  3 sofas against the PO again or stock double-counts; stock value
+  for SOFA-3S still shows 0. (e) Staff refusal was NOT demonstrated
+  inside Claude: the session is admin, Claude has no role-switch, and
+  the Free plan then hit its message limit ("out of free messages
+  until tomorrow at 3:40 AM"). Staff refusal IS proven at API level
+  in the Dec 9 acceptance tests (test 5 PASS, real "Forbidden"
+  errors). NO VIDEO: this browser has no screen-recording capability
+  — the live record is an ordered screenshot sequence plus the full
+  chat transcript (workspace:
+  step-21-placeholders/live-demo-claude-dec9.pdf; demo chat
+  https://claude.ai/chat/87547ef6-d896-48e5-a366-bde37bc85124). Say so
+  clearly: screenshots + transcript, not video.
 - **No force-push, no PR on `panaversity/learn-mcp`, no Google Form
   submission.** The form is submitted only after Carlo provides his
   main GitHub account and migrates/pushes the final verified codebase.
