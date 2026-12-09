@@ -490,6 +490,16 @@ quote is invented.
   `git ls-remote`); tag `step-21-done` still points at `5897fa7`;
   fork `main` untouched at `2201172`. No force-push, no PR, no
   Google Form.
+- **Finalization push — DONE Dec 9 ~22:44 PKT.** Commit `171c24b`
+  ("step-21: record Dec 9 live demo + 5/5 acceptance tests, add
+  CLIENT.md to the step folder", 4 files: NOTES.md, CLIENT.md — new
+  in the step folder — and the two demo-script headers) pushed to the
+  fork's `staging/main` via `push_step.py` (commit-only, no new tag).
+  Remote `staging/main` is now at
+  `171c24b7f0204243593737e766d1b2ac4d572769` (verified live via
+  `git ls-remote`); tag `step-21-done` still points at `5897fa7`;
+  fork `main` untouched at `2201172`. No force-push, no PR, no
+  Google Form.
 - **No force-push, no PR on `panaversity/learn-mcp`, no Google Form
   submission.** The form is submitted only after Carlo provides his
   main GitHub account and migrates/pushes the final verified codebase.
