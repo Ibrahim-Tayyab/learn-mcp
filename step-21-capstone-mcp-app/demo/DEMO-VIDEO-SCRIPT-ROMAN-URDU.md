@@ -1,9 +1,15 @@
 # Demo video script — Roman Urdu (Step 21 capstone)
 
-> **Status: SCRIPT ONLY — Dec 8, 2026. No video has been recorded yet.**
-> The video itself is a remaining item for the parent (screen recording,
-> ≤3 minutes, of the app running in Claude or ChatGPT against the live
-> staging worker). Do NOT present this script as a finished video.
+> **Status: PLACEHOLDER VIDEO DONE — Dec 9, 2026.**
+> `demo/demo-video-PLACEHOLDER.mp4` (1:40, 1280×720) now exists: an
+> honest narrated slideshow of the real Dec 9 client-demo screenshots,
+> narrated by the Roman Urdu placeholder track (generic synthetic voice
+> "Helio", rehearsal only). It is NOT a live screen recording — the
+> browser has no screen-recording tool — and nothing in it is presented
+> as one; see `NOTES.md` ("Demo video (≤3 min)") for the full honest
+> record. The finished video in Carlo's own voice is still the Dec 10
+> item: he records it and replaces the placeholder. Do NOT present this
+> script as a finished video.
 > Narration is in Roman Urdu, Carlo's own voice when he records it. The
 > placeholder narration track is a generic synthetic voice (Helio) —
 > rehearsal only, never Carlo's voice, never submitted as his.

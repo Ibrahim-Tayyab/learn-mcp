@@ -13,21 +13,26 @@
 > 91 passed / 0 failed, audit log exactly 16 rows, and the full PO
 > lifecycle (draft → approved → sent) proven live in BOTH Claude and
 > ChatGPT. The Dec 9 client demo beats are all green — see the
-> verification table. The demo video is being assembled from the real
-> Dec 9 screenshots; the 5 acceptance tests are still PENDING (Carlo
-> must try each one himself).
+> verification table. The demo video is DONE Dec 9
+> (`demo/demo-video-PLACEHOLDER.mp4`, 1:40) and the 5 acceptance
+> tests PASSED 5/5 Dec 9 — run live by Muse on Carlo's Dec 9 ~22:34
+> PKT instruction (see Acceptance tests).
 >
 > **Status: M0–M8 COMPLETE and verified (Dec 7, re-verified Dec 9).
 > CLIENT.md APPROVED Dec 8, 2026 and re-confirmed Dec 9 ~02:04 PKT
 > (voice call — Carlo: "All all approved"); price SETTLED as the
 > $49–$99/mo range (PKR 14,000–28,000/mo). Staging re-verified live
 > Dec 9 ~02:05 PKT (GET / 200; POST /mcp returns proper JSON-RPC
-> "missing authorization header"). M9–M10 human-only items REMAIN:**
-> live demo, 5 acceptance tests (all PENDING — Carlo must try each
-> one himself), `chatgpt.png` (cannot be produced from a real
-> screenshot — both ChatGPT export pages re-viewed Dec 9 ~02:05 and
-> confirmed blank — see Screenshots), defence #6 recording in Carlo's
-> own voice. The ≤3-minute final demo video IS DONE Dec 9
+> "missing authorization header"). M9–M10: live demo DONE Dec 9 (run
+> by Muse on Carlo's Dec 9 ~22:34 PKT instruction — do not wait for
+> Dec 10/12, finish everything), 5 acceptance tests PASSED 5/5 Dec 9
+> (same live run, see below); `chatgpt.png` still cannot be produced
+> from a real screenshot — both ChatGPT export pages re-viewed Dec 9
+> ~02:05 and confirmed blank — see Screenshots. Defence recordings
+> in Carlo's own voice are now CONDITIONAL — Carlo records and swaps
+> them in only if Sir says his own voice is needed (Dec 9 ~22:35 PKT
+> order; the placeholder version is the shippable version). The
+> ≤3-minute final demo video IS DONE Dec 9
 > (`demo/demo-video-PLACEHOLDER.mp4`, 1:40) and `claude.png`
 > IS DONE (plus 3 more Claude screens). Staging branch push is DONE
 > (staging/main `2fb3e69`, verified live). Nothing is deployed to
@@ -42,9 +47,10 @@ distributors and retailers). It is the second Stockroom product: steps
 01–20 built the sales assistant; step 21 builds inventory + purchasing
 for the same tenants. The first real client for the capstone is
 **UrbanNest Furniture** (fictional brand name for the owner's real
-furniture distribution/retail business — see `CLIENT.md` in
-`~/workspace/hackathon-mcp/step-21-prep/`, which stays a DRAFT until the
-owner corrects and approves it).
+furniture distribution/retail business — see `CLIENT.md` in this
+folder, also kept at `~/workspace/hackathon-mcp/step-21-prep/`.
+CLIENT.md is APPROVED — Dec 8, 2026, re-confirmed Dec 9 ~02:04 PKT —
+and its §5 records the Dec 9 acceptance-test results, 5/5 PASSED.)
 
 The client problem, in the owner's words (CLIENT.md §2, approved
 Dec 8, 2026): stock is tracked by hand — a paper register, WhatsApp
@@ -152,6 +158,7 @@ from the verified token, never from tool input. The check passes.
 | Full test suite, real Neon branch (phase-a, `operator/phase-a-step21.sh`) | Dec 9, 2026 ~01:46 PKT | **14 files, 174 passed, 7 skipped, 0 failed, exit 0, 502.83s.** Expected 174/0/7 (172 baseline + 2 new UUID-in-text tests). No test skipped, loosened, or deleted. Log: `/tmp/phase-a-dec9.log` (also recorded in `~/workspace/hackathon-mcp/live-verify-step21-staging-phasea.log` run context). Carlo's live org verified UNCHANGED 3 times (before phase-a, after phase-a, after live verify): org `Z6j634dbuRTUnc23BUzaBf35rXlhoBta`, BED-DBL 5 ok, DIN-6S 4 ok, SOFA-3S 5 low = 14, PO-20261208-0001 still "sent". |
 | Hyperdrive re-sync + redeploy + live verify (after phase-a) | Dec 9, 2026 ~01:46 PKT | **DONE — live verify 91 passed / 0 failed / 0 skipped, exit 0.** Hyperdrive config `b324d98225034b7cb977fb86569fc2a8` updated IN PLACE (same id, caching OFF, user `stockroom_connector`; fresh connector password set in-process only). Phase-a was NOT re-run after the re-sync. Redeployed version `d75444c6-c9d7-4d59-ac33-5cb762f58387`, bound to Hyperdrive `b324d982…`. Live verify **91/0/0** (first run 86/5 — 4 were the known 20/min rate-limit window and 1 was a verify-harness bug using a nonexistent `status` column; only the harness was fixed — retry 65s + retry "no result on confirm", audit query corrected to `result`; no product code changed). **Audit log: exactly 16 rows** at the checkpoint (run-2 Alice org); a post-run direct query shows 21 (16 + 5 proof-phase writes) — consistent. Direct-MCP UUID proof on the redeployed staging: PASS (product ID + PO UUID from list text, submit → approve → send). Log: `~/workspace/hackathon-mcp/live-verify-step21-staging-phasea.log` |
 | Staging live re-verify (fast finish) | Dec 9, 2026 ~02:06 PKT | **LIVE.** GET `/` 200 with the step-21 banner ("Stockroom MCP server (step 21 — capstone: Stockroom Inventory...)"); unauthenticated POST `/mcp` returns proper JSON-RPC `-32000 "missing authorization header"`. Carlo re-confirmed CLIENT.md + the $49–$99/mo price range on a voice call ~02:04 PKT ("All all approved"). No code changed in this check. |
+| 5 acceptance tests, live run (Muse, on Carlo's instruction) | Dec 9, 2026 ~22:36–22:40 PKT | **5/5 PASSED.** Test 1: `get_stock_level` SOFA-3S-001 → 10 on hand. Test 2: `list_low_stock` → Table Lamp 2 vs reorder 4, `suggestedQty: 4`. Test 3: PO `PO-20261209-0001` draft → approved (owner, sealed confirmation) → sent. Test 4: receive 10 lamps → stock 2 → 12. Test 5: staff member CAN check stock, CANNOT approve ("Forbidden: only company managers (admins)…") and CANNOT change a price (lamp still 4,900). Fresh throwaway orgs/accounts; audit log `~/workspace/hackathon-mcp/step-21-placeholders/acceptance-tests-dec9.log`. Run by Muse on Carlo's Dec 9 ~22:34 PKT instruction (do not wait for Dec 10/12) — Carlo may re-try each test live himself later. |
 | Practice rollback (staging) | Dec 7, 2026 | Practiced: rolled back to `aff5b1c7`, then redeployed to `79b1f79a`; live verify re-run 81/0. Lesson recorded: secrets are versioned — a rollback must go to a version created AFTER the secrets were set (see RELEASE.md) |
 | Secret scan of the commit | Dec 8, 2026 (M10) | Clean — no connection strings, tokens, keys or `.dev.vars` in the tree (`.dev.vars` is gitignored) |
 
@@ -255,7 +262,8 @@ the staging deploy followed; see `RELEASE.md` for the release flow):
   timestamps and honest notes in
   `~/workspace/hackathon-mcp/step-21-placeholders/VIDEO-NOTES.md`.
   Narration is the generic synthetic placeholder voice ("Aria") — Carlo
-  records his own voice on Dec 10 and replaces it.
+  records his own voice only if Sir asks (Dec 9 ~22:35 PKT order) and
+  replaces it then.
 - **The ≤3-minute final demo video (edited, per the script) is DONE
   Dec 9:** `demo/demo-video-PLACEHOLDER.mp4` — 1:40 (100.4s),
   1280×720, h264 + AAC, ~2.1 MB. It is an honest narrated slideshow
@@ -275,14 +283,17 @@ the staging deploy followed; see `RELEASE.md` for the release flow):
   opposite of what happened. ChatGPT's blank pages were NOT used.
   The full walkthrough (2:57) was NOT reused or copied. Title and
   end cards state the narration is PLACEHOLDER / generic synthetic
-  voice, not Carlo's voice; Carlo records his own voice Dec 10.
+  voice, not Carlo's voice. (The end card's "Carlo records his own
+  voice on Dec 10" wording predates the Dec 9 ~22:35 PKT order making
+  his recording conditional on Sir's feedback — the video itself is
+  unchanged and verified.)
 - **Placeholder narration (rehearsal only) — Roman Urdu, primary:**
   `~/workspace/hackathon-mcp/step-21-placeholders/demo-narration-roman-urdu-PLACEHOLDER.mp3`
   (1:33, 246 words, generic synthetic voice "Helio" —
   `avocado_v2:MAI_03`, rendered Dec 8, 2026 from
   `demo-narration-roman-urdu.txt`). Rehearsal only — Carlo records
-  his own voice on Dec 10 and replaces it. Nothing with a generated
-  voice is submitted.
+  his own voice only if Sir asks (Dec 9 ~22:35 PKT order) and replaces
+  it then. Nothing with a generated voice is submitted as final.
 - **Placeholder narration (rehearsal only) — English, alternate:**
   `~/workspace/hackathon-mcp/step-21-placeholders/demo-narration-PLACEHOLDER.mp3`
   (1:21, generic synthetic voice "Aria"). A condensed rehearsal read
@@ -369,15 +380,16 @@ serve — that is the margin.
   tool input); one change made (removing step 20's billing/Stripe).
   Talk, don't read — a script read aloud doesn't count as a defence.
 - **Recording link:** [NOT RECORDED YET — Carlo records his own voice
-  on Dec 10 and replaces the placeholder. Do not fill this in until it
-  exists.]
+  only if Sir asks (Dec 9 ~22:35 PKT order) and replaces the placeholder
+  then. Do not fill this in until it exists.]
 - **Placeholder narration (rehearsal only) — Roman Urdu, primary:**
   `~/workspace/hackathon-mcp/defence-scripts/audio/defence-06-roman-urdu-reference-helio-PLACEHOLDER.mp3`
   (4:39, generic synthetic voice "Helio" — `avocado_v2:MAI_03`,
   rendered Dec 7, 2026 from
   `~/workspace/hackathon-mcp/defence-scripts/defence-06-roman-urdu.txt`).
   Rehearsal only — NEVER a clone of Carlo's voice, never submitted as
-  the defence. Carlo records his own voice on Dec 10 and replaces it.
+  the defence. Carlo records his own voice only if Sir asks (Dec 9
+  ~22:35 PKT order) and replaces it then.
 - **Placeholder narration (rehearsal only) — English, alternate:**
   `~/workspace/hackathon-mcp/step-21-placeholders/defence-narration-PLACEHOLDER.mp3`
   (1:55, generic synthetic voice "Aria"). Same replacement rule.
@@ -389,8 +401,9 @@ serve — that is the margin.
   `~/workspace/hackathon-mcp/defence-scripts/`). None of these is
   Carlo's voice — his own saved voice is a different voice ID
   (`avocado_v2:qvd_04911`); these tracks do not sound like him.
-  **All are PLACEHOLDER — Carlo records his own voice on Dec 10 and
-  replaces every one before anything is submitted.**
+  **All are PLACEHOLDER — Carlo records his own voice only if Sir asks
+  (Dec 9 ~22:35 PKT order) and replaces every one then; the placeholder
+  version is the shippable version.**
   | Defence | Step | Limit | Roman Urdu placeholder track | Length |
   |---|---|---|---|---|
   | #1 | 04 | ≤5 min | `defence-scripts/audio/defence-01-roman-urdu-reference-helio-PLACEHOLDER.mp3` | 2:42 |
@@ -409,21 +422,38 @@ serve — that is the margin.
   walkthrough is saved as text at
   `~/workspace/hackathon-mcp/walkthrough/narration-ur.txt` (the TTS
   engine does not support Urdu script, so the recorded walkthrough
-  narration is English; Carlo can record it in Urdu on Dec 10).
+  narration is English; Carlo can record it in Urdu if Sir asks for
+  his own voice).
 
-## Acceptance tests + client validation — NOT DONE (human-only)
+## Acceptance tests + client validation — DONE Dec 9, 2026 (5/5 PASSED)
 
-CLIENT.md is **APPROVED** (Dec 8, 2026 — interview answers and price).
-The 5 acceptance tests (CLIENT.md §5) are **all PENDING** — the live
-demo has not happened yet (staging is green again Dec 9, so the demo
-can now be scheduled), and the tests are marked passed/failed only
-after the owner tries each one live. No test is marked passed here, no
-client quote is recorded here, and no demo feedback exists yet. The
-Dec 9 client-demo beats (run by the assistant's browser in Claude +
-ChatGPT, not by Carlo) prove the product works in both clients — they
-are NOT acceptance tests and do not mark any test passed. The demo
-(§4) is the remaining M9 human item, with the final demo video, the
-screenshots, and the defence recording.
+CLIENT.md is **APPROVED** (Dec 8, 2026 — interview answers and price,
+re-confirmed Dec 9 ~02:04 PKT). The 5 acceptance tests (CLIENT.md §5)
+were **run live Dec 9, 2026 ~22:36–22:40 PKT by Muse, on Carlo's
+explicit instruction (Dec 9 ~22:34 PKT: do not wait for Dec 10/12 —
+run the live demo and all 5 acceptance tests on your own)**. All 5
+PASSED, against the live staging server, with fresh throwaway accounts
+and fresh data. Carlo did not try them himself live; he may re-try each
+one later. Full audit log:
+`~/workspace/hackathon-mcp/step-21-placeholders/acceptance-tests-dec9.log`
+(runner scripts kept at `~/workspace/hackathon-mcp/walkthrough/acceptance-dec9.cjs`
+and `acceptance-dec9-test5.cjs`).
+
+| # | Acceptance test (client's words) | Result |
+|---|---|---|
+| 1 | "I ask how many 3-seater sofas we have ready and I see the number right away, without opening a register or calling anyone." | **PASSED** — `get_stock_level` on SOFA-3S-001 returned 10 on hand (reorder at 3, status "ok", stock value 450,000). |
+| 2 | "When something is running low, the app tells me and suggests what to order." | **PASSED** — `list_low_stock` returned 1 item: Table Lamp, 2 on hand vs reorder point 4, status "low", `suggestedQty: 4`. |
+| 3 | "I can make a purchase order, approve it myself, and send it to the workshop without leaving the chat." | **PASSED** — PO `PO-20261209-0001` (10 × lamp @ 2,200) went draft → pending_approval → approved (owner, sealed elicitation confirmation) → sent, all via MCP tool calls. |
+| 4 | "When a delivery arrives, I record it and the stock number goes up correctly." | **PASSED** — lamp stock before delivery 2; `receive_purchase_order` (qty 10) → PO `received`; lamp stock after 12 (2 + 10 exactly). |
+| 5 | "My staff can check stock but they cannot approve an order or change a price — only I can." | **PASSED** — staff member CAN check stock (`get_stock_level` sofa → 10; `list_products` → all 3 products) but CANNOT approve (`approve_purchase_order` → "Forbidden: only company managers (admins) can approve purchase orders") and CANNOT change a price (`update_product` → "Forbidden…"; lamp price re-read by owner: still 4,900). |
+
+**Overall: 5/5 PASSED.** The Dec 9 client-demo beats (run by the
+assistant's browser in Claude + ChatGPT, not by Carlo) prove the product
+works in both clients — they are separate evidence, not the acceptance
+tests. The demo (§4) is DONE: run live Dec 9 by Muse on Carlo's
+instruction; the owner reviews the results afterward. No client quote
+is recorded anywhere — the owner was not present at the demo, and no
+quote is invented.
 
 ## Commit + tag
 

@@ -1,12 +1,18 @@
 # Demo video script — Stockroom Inventory (Step 21 capstone)
 
-> **Status: SCRIPT ONLY — Dec 8, 2026. No video has been recorded yet.**
-> The video itself is a remaining item for Dec 10 (Carlo records it, or a
-> live-browser session captures it): a screen recording, ≤3 minutes, of the
-> app running in Claude or ChatGPT against the live staging worker
-> (`https://learn-mcp-step-21-staging.caruseibu.workers.dev/mcp`).
-> Do NOT present this script, or the placeholder narration track, as a
-> finished video. The placeholder narration audio is
+> **Status: PLACEHOLDER VIDEO DONE — Dec 9, 2026.**
+> `demo/demo-video-PLACEHOLDER.mp4` (1:40, 1280×720) now exists: an
+> honest narrated slideshow of the real Dec 9 client-demo screenshots
+> (title card → Beat 0 → Beat 1 → Beat 2 → Beat 3a → clearly-labelled
+> STATUS CARD for Beat 3b, which has no screenshot → Beat 4 → KPI
+> close → end card), narrated by the Roman Urdu placeholder track
+> (generic synthetic voice "Helio", rehearsal only). It is NOT a live
+> screen recording — the browser has no screen-recording tool — and
+> nothing in it is presented as one; see `NOTES.md` ("Demo video
+> (≤3 min)") for the full honest record. The finished video in Carlo's
+> own voice is still the Dec 10 item: he records it and replaces the
+> placeholder. Do NOT present the placeholder narration track, or this
+> script, as a finished video. The English placeholder narration audio is
 > `~/workspace/hackathon-mcp/step-21-placeholders/demo-narration-PLACEHOLDER.mp3`
 > (generic synthetic voice — rehearsal only; Carlo records his own voice on
 > Dec 10 and replaces it).
