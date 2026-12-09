@@ -525,6 +525,14 @@ quote is invented.
   step-21-placeholders/live-demo-claude-dec9.pdf; demo chat
   https://claude.ai/chat/87547ef6-d896-48e5-a366-bde37bc85124). Say so
   clearly: screenshots + transcript, not video.
+- **Live-demo push — DONE Dec 9 ~22:56 PKT.** Commit `e137c49`
+  ("step-21: record Dec 9 live Claude demo (a)-(d) + honest caveats
+  in NOTES.md", 1 file) pushed to the fork's `staging/main` via
+  `push_step.py` (commit-only, no new tag). Remote `staging/main` is
+  now at `e137c4924fe1787c29b4f02ddc3d850f586a70a0` (verified live via
+  `git ls-remote`); tag `step-21-done` still points at `5897fa7`;
+  fork `main` untouched at `2201172`. No force-push, no PR, no
+  Google Form.
 - **No force-push, no PR on `panaversity/learn-mcp`, no Google Form
   submission.** The form is submitted only after Carlo provides his
   main GitHub account and migrates/pushes the final verified codebase.
