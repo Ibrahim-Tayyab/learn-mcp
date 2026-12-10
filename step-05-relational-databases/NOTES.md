@@ -1,12 +1,11 @@
 # Step 05 — Relational Databases and Normal Forms with Neon — NOTES.md
 
-**Live `/mcp` URL:** local only for now — `http://localhost:8792/mcp` (via `npm run dev`).
-No public `workers.dev` URL yet: the Cloudflare account exists
-(caruseibu@gmail.com, free tier, created by Carlo 2026-12-03), but
-`wrangler login` / the API token is still pending (see Honest
-limitations). Once login succeeds, create the D1 database, set the
-secrets, deploy, and replace this line with the live URL
-(`https://learn-mcp-step-05.<subdomain>.workers.dev/mcp`).
+**Live `/mcp` URL:** https://learn-mcp-step-05.caruseibu.workers.dev/mcp
+(deployed 2026-12-11, verified live: `GET /mcp` → 401 without auth, as
+expected for the auth-gated server; `npm test` 30 passed, 6 skipped.
+D1 `learn-mcp-step-05-auth` (0354d9b0-5972-469b-a3e3-bb3ec9a09c85),
+Neon branch `step-05` migrations 000–003 already applied, `NEON_URL`
+and `BETTER_AUTH_SECRET` set as Worker secrets.)
 
 ## What was built
 

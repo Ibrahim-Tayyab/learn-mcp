@@ -3,13 +3,16 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "0354d9b0-5972-469b-a3e3-bb3ec9a09c85",
       "database_name": "learn-mcp-step-05-auth",
       "migrations_dir": "migrations"
     }
   ],
   "main": "src/index.ts",
   "name": "learn-mcp-step-05",
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-05.caruseibu.workers.dev"
+  },
   "alias": {
     "zod/v4": "zod"
   }
