@@ -1,16 +1,20 @@
 # Step 03 — Resources and Prompts: The Other Two MCP Primitives — NOTES.md
 
-**Live `/mcp` URL:** local only for now — `http://localhost:8787/mcp` (via `npm run dev`).
-No public `workers.dev` URL yet: deployment needs the Cloudflare account, whose
-sign-up is being arranged separately (parent browser task). Once `wrangler login`
-succeeds, create the KV namespace, deploy, and replace this line with the live
-URL (`https://learn-mcp-step-03.<subdomain>.workers.dev/mcp`).
+> **Live server:** https://learn-mcp-step-03.caruseibu.workers.dev/mcp
+> (Worker `learn-mcp-step-03`, deployed version
+> `77c5912e-39ee-4874-a77d-f235815a356a`, verified live Dec 11, 2026 ~01:58 PKT:
+> MCP `initialize` returns 200 with server `learn-mcp-step-03` 0.1.0 and
+> tools + resources + prompts capabilities. KV namespace
+> `learn-mcp-step-03-notes` (`dff6bcd5b153469db27c807637c20c62`), binding
+> `NOTES`. No auth on this step — the `/mcp` endpoint is open. Local dev
+> still on `http://localhost:8787/mcp` via `npm run dev`.)
 
 ## What was built
 
 Step 02's notes server, copied per "Copying a step" in AGENTS.md and extended
 in `step-03-resources-and-prompts/`, Worker name `learn-mcp-step-03`, own KV
-namespace `learn-mcp-step-03-notes` (placeholder id until created after login).
+namespace `learn-mcp-step-03-notes` (`dff6bcd5b153469db27c807637c20c62`,
+created live Dec 11, 2026).
 The same notes are now reachable three ways:
 
 - **Tools** (the model chooses): `list_notes`, `get_note`, `create_note`,
@@ -78,9 +82,7 @@ npm install
 npm run typecheck   # wrangler types && tsc
 npm test            # Vitest, runs in the Workers runtime (offline, remoteBindings: false)
 npm run dev         # local Worker on http://localhost:8787 — /mcp is live there
-# after login:
-wrangler kv namespace create learn-mcp-step-03-notes   # put the id in wrangler.jsonc
-npm run deploy      # needs `wrangler login` (Cloudflare account) — not done yet
+npm run deploy      # deployed live Dec 11, 2026 — see live URL at top
 ```
 
 Five realistic prompts to try in Claude/ChatGPT once deployed: "Save a note

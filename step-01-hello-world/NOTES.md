@@ -1,10 +1,11 @@
 # Step 01 — Hello World — NOTES.md
 
-**Live `/mcp` URL:** local only for now — `http://localhost:8787/mcp` (via `npm run dev`).
-No public `workers.dev` URL yet: deployment needs the Cloudflare account, whose
-sign-up is being arranged separately (parent browser task). Once `wrangler login`
-succeeds, run `npm run deploy` and replace this line with the live URL
-(`https://learn-mcp-step-01.<subdomain>.workers.dev/mcp`).
+> **Live server:** https://learn-mcp-step-01.caruseibu.workers.dev/mcp
+> (Worker `learn-mcp-step-01`, deployed version
+> `40411d13-769f-4efd-955d-2f31fb8d3c60`, verified live Dec 11, 2026 ~01:52 PKT:
+> MCP `initialize` returns 200 with server `learn-mcp-step-01` 0.1.0. No auth
+> on this step — the `/mcp` endpoint is open. Local dev still on
+> `http://localhost:8787/mcp` via `npm run dev`.)
 
 ## What was built
 
@@ -41,7 +42,7 @@ npm install
 npm run typecheck   # wrangler types && tsc
 npm test            # Vitest, runs in the Workers runtime (offline, remoteBindings: false)
 npm run dev         # local Worker on http://localhost:8787 — /mcp is live there
-npm run deploy      # needs `wrangler login` (Cloudflare account) — not done yet
+npm run deploy      # deployed live Dec 11, 2026 — see live URL at top
 ```
 
 MCP Inspector (CLI, against the local server):

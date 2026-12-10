@@ -1,10 +1,12 @@
 # Step 02 — Designing Good Tools — NOTES.md
 
-**Live `/mcp` URL:** local only for now — `http://localhost:8787/mcp` (via `npm run dev`).
-No public `workers.dev` URL yet: deployment needs the Cloudflare account, whose
-sign-up is being arranged separately (parent browser task). Once `wrangler login`
-succeeds, create the KV namespace, deploy, and replace this line with the live
-URL (`https://learn-mcp-step-02.<subdomain>.workers.dev/mcp`).
+> **Live server:** https://learn-mcp-step-02.caruseibu.workers.dev/mcp
+> (Worker `learn-mcp-step-02`, deployed version
+> `76920328-62b4-4b53-80ee-d806c4fa914d`, verified live Dec 11, 2026 ~01:55 PKT:
+> MCP `initialize` returns 200 with server `learn-mcp-step-02` 0.1.0. KV
+> namespace `learn-mcp-step-02-notes` (`9055c7a6689743859e20c85ee0dbe3a5`),
+> binding `NOTES`. No auth on this step — the `/mcp` endpoint is open. Local
+> dev still on `http://localhost:8787/mcp` via `npm run dev`.)
 
 ## What was built
 
@@ -31,11 +33,9 @@ a notes toolset for Stockroom, in `step-02-tool-design/`, Worker name
   `do_stuff` tool (vague name, no description, `z.any()` schema, opaque
   thrown error) compared against `create_note`, explaining why the good
   version gets called correctly more often.
-- `wrangler.jsonc` — KV binding `NOTES`. The `id` is currently a placeholder
-  (`00000000000000000000000000000000`): the real namespace does not exist
-  yet. After `wrangler login`, run
-  `wrangler kv namespace create learn-mcp-step-02-notes` and put the returned
-  id in `wrangler.jsonc` (local dev/tests use Miniflare's in-memory KV and do
+- `wrangler.jsonc` — KV binding `NOTES`, namespace
+  `learn-mcp-step-02-notes` (`9055c7a6689743859e20c85ee0dbe3a5`), created
+  live Dec 11, 2026 (local dev/tests use Miniflare's in-memory KV and do
   not need the real id).
 
 ## How to run, test and deploy
@@ -46,9 +46,7 @@ npm install
 npm run typecheck   # wrangler types && tsc
 npm test            # Vitest, runs in the Workers runtime (offline, remoteBindings: false)
 npm run dev         # local Worker on http://localhost:8787 — /mcp is live there
-# after login:
-wrangler kv namespace create learn-mcp-step-02-notes   # put the id in wrangler.jsonc
-npm run deploy      # needs `wrangler login` (Cloudflare account) — not done yet
+npm run deploy      # deployed live Dec 11, 2026 — see live URL at top
 ```
 
 Five realistic prompts to try in Claude/ChatGPT once deployed (worded the way
