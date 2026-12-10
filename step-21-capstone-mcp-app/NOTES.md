@@ -26,9 +26,10 @@
 > "missing authorization header"). M9–M10: live demo DONE Dec 9 (run
 > by Muse on Carlo's Dec 9 ~22:34 PKT instruction — do not wait for
 > Dec 10/12, finish everything), 5 acceptance tests PASSED 5/5 Dec 9
-> (same live run, see below); `chatgpt.png` still cannot be produced
-> from a real screenshot — both ChatGPT export pages re-viewed Dec 9
-> ~02:05 and confirmed blank — see Screenshots. Defence recordings
+> (same live run, see below); `chatgpt.png` IS DONE Dec 11 — a real
+> ChatGPT screenshot was recovered from the Dec 8 21:45 UTC thread
+> (see Screenshots). The Dec 9 ChatGPT export pages remain blank —
+> they were never used as proof. Defence recordings
 > in Carlo's own voice are now CONDITIONAL — Carlo records and swaps
 > them in only if Sir says his own voice is needed (Dec 9 ~22:35 PKT
 > order; the placeholder version is the shippable version). The
@@ -355,18 +356,22 @@ serve — that is the margin.
   `claude-delivery.png` (page 8, Beat 4), `server-home.png`
   (server home, Beat 0). The full set of 9 Claude pages + server
   home + 2 ChatGPT pages is in `screenshots-dec9/`.
-- `chatgpt.png` — **CANNOT BE PRODUCED from a real screenshot.**
-  The ChatGPT pages (`chatgpt-dec9-page-1.png`, `page-2.png`) are
+- `chatgpt.png` — **DONE Dec 11 (recovered from reuse).** A real
+  ChatGPT screenshot was found in the saved Dec 8 21:45 UTC thread
+  (`browser-task:49fa69ab…`, 11 pages, 9 non-empty answers):
+  "ChatGPT said: Stockroom inventory report" with a rendered widget
+  card (Three-Seater Sofa, 5 units, Low stock; SKU SOFA-3S, on hand
+  5, reorder 5, sale price 85,000) — page 1 converted to
+  `chatgpt.png` (1275×1650, viewed and verified Dec 11). The earlier
+  Dec 9 ChatGPT pages (`chatgpt-dec9-page-1.png`, `page-2.png`) are
   BLANK — the PDF export shows "ChatGPT said:" labels but no answer
   text — so they must NOT be presented as `chatgpt.png`. Re-verified
   by direct viewing Dec 9 ~02:05 PKT: both pages confirmed blank.
   The Dec 9 re-run's approve/send has no image file (the browser cannot write
   PNGs and its PDF reference did not land in the workspace); its
   evidence is the exact answer text (in the verification table
-  above) + the retained threads. A real `chatgpt.png` needs a live
-  ChatGPT session with a working export/screenshot (parent-agent
-  browser task — a subagent cannot run live browser sessions).
-  Do NOT fabricate a ChatGPT screenshot. The ChatGPT demo is proven by exact answer text that
+  above) + the retained threads. Do NOT fabricate a ChatGPT
+  screenshot. The ChatGPT demo is proven by exact answer text that
   matches Claude's live verification (5 sofas, PO approved + sent,
   KPI 3/1/1/14), and the demo video's end card states the KPI was
   verified in Claude and ChatGPT.
