@@ -1,5 +1,7 @@
 # Step 18: Deploy & Test (Production) — NOTES
 
+> **Live /mcp URL:** https://learn-mcp-step-18-staging.caruseibu.workers.dev/mcp
+
 > Stockroom's ask: Stockroom is going live with paying customers. It
 > needs staging and production, safe releases with a rollback, and
 > proof that everything works in each AI app its customers use.

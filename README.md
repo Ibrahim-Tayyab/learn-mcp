@@ -349,6 +349,25 @@ Four hands-on programs follow *[The AI Agent Factory](https://agentfactory.panav
 
 The book's [Practise in a bootcamp](https://agentfactory.panaversity.org/how-to-use-this-book/#practise-in-a-bootcamp) says which one fits you. All four ask you to read [Sell the work, not the software](https://agentfactory.panaversity.org/from-skills-to-income/sell-the-work-not-the-software/).
 
+## Book / Full Guide A–Z (this submission)
+
+This fork also contains Carlo's own complete guide to the project as built
+here: [`book/`](book/) — *Full Guide A–Z: The FDE Hackathon Project
+(Stockroom MCP)*, 72,622 words, 7 chapters, 53 sections. It walks through
+every step (00–21), how each piece was tested and deployed live, every
+problem hit and how it was fixed, the client proposal and price, and the
+full 317-issue fixes index.
+
+- **Read it:** open [`book/index.html`](book/index.html) in any browser
+  (no server needed).
+- **Source:** [`book/FULL-GUIDE-A-TO-Z.md`](book/FULL-GUIDE-A-TO-Z.md).
+- **Rebuild it:** `cd book && python3 build.py` (Python 3, standard
+  library only). It rewrites `index.html` from the guide and prints a
+  verification report.
+- **Official submission repo:** https://github.com/Ibrahim-Tayyab/learn-mcp
+- **Live MCP server (step 21 staging):**
+  https://learn-mcp-step-21-staging.caruseibu.workers.dev/mcp
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

@@ -1,5 +1,7 @@
 # Step 19: Generative UI Dashboard — NOTES
 
+> **Live /mcp URL:** https://learn-mcp-step-19-staging.caruseibu.workers.dev/mcp
+
 > Stockroom's ask: Stockroom's customers' managers don't want to learn
 > a dashboard. They want to ask "how did we do last quarter?" and get
 > the right screen. This is the feature Stockroom will sell on.
