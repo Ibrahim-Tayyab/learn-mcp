@@ -1,11 +1,17 @@
 # Step 04 — Adding Authorization with Better Auth and D1 — NOTES.md
 
-**Live `/mcp` URL:** local only for now — `http://localhost:8791/mcp` (via `npm run dev`).
-No public `workers.dev` URL yet: deployment needs the Cloudflare account, whose
-sign-up is blocked on a "Verify you are human" check (no account created yet;
-see Honest limitations). Once `wrangler login` succeeds, create the D1
-database and KV namespace, deploy, and replace this line with the live URL
-(`https://learn-mcp-step-04.<subdomain>.workers.dev/mcp`).
+> **Live server:** https://learn-mcp-step-04.caruseibu.workers.dev/mcp
+> (Worker `learn-mcp-step-04`, deployed version
+> `5f0a378c-43e7-431e-ade8-da52750ce257`, verified live Dec 11, 2026 ~02:06 PKT:
+> unauthenticated MCP `initialize` returns 401 with the RFC 9728
+> `WWW-Authenticate` challenge (OAuth-protected, as designed — this step
+> adds Better Auth sign-in); protected-resource metadata
+> `/.well-known/oauth-protected-resource/mcp` returns 200, `/sign-in`
+> returns 200, D1 `learn-mcp-step-04-auth`
+> (`b52d9da2-3abd-42de-a9d1-ee8919bb354b`, auth migration applied remote,
+> 45 commands) and KV `learn-mcp-step-04-notes`
+> (`12315ceffcd2497c83a9cf1bf42ee6a5`) live. Local dev still on
+> `http://localhost:8791/mcp` via `npm run dev`.)
 
 ## What was built
 

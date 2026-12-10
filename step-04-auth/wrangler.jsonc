@@ -3,7 +3,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "b52d9da2-3abd-42de-a9d1-ee8919bb354b",
       "database_name": "learn-mcp-step-04-auth",
       "migrations_dir": "migrations"
     }
@@ -11,11 +11,14 @@
   "kv_namespaces": [
     {
       "binding": "NOTES",
-      "id": "00000000000000000000000000000000"
+      "id": "12315ceffcd2497c83a9cf1bf42ee6a5"
     }
   ],
   "main": "src/index.ts",
   "name": "learn-mcp-step-04",
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.caruseibu.workers.dev"
+  },
   "alias": {
     "zod/v4": "zod"
   }
