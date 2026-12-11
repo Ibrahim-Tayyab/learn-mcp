@@ -248,6 +248,11 @@ the staging deploy followed; see `RELEASE.md` for the release flow):
 
 ## Demo video (≤3 min)
 
+- **Playable links (Google Drive, anyone with the link, no sign-in):**
+  - Demo video (1:40): https://drive.google.com/file/d/1gkk8jwdI8xSPHjn7q3g_zPipcUp5o3AX/view?usp=drivesdk
+  - Full walkthrough (2:57): https://drive.google.com/file/d/1veQkGG9oBNUWUf8a_Gh3qVvA92whp_Ld/view?usp=drivesdk
+  - Narration in both is the generic synthetic PLACEHOLDER voice, not
+    Carlo's voice. Carlo records his own voice only if Sir asks.
 - **Script:** `demo/DEMO-VIDEO-SCRIPT.md` — stock check → low-stock
   reorder → PO approval → delivery recorded, with timestamps and the
   exact plain-words prompts. The four beats were already proven live
@@ -300,6 +305,14 @@ the staging deploy followed; see `RELEASE.md` for the release flow):
   (1:21, generic synthetic voice "Aria"). A condensed rehearsal read
   of the same beats; its exact spoken wording was not re-verified
   against the script text. Same replacement rule as above.
+
+## Study book
+
+- **Live book:** https://jackkaha.github.io/stockroom-mcp-book/ — the
+  complete study/learning book for this project: every step explained
+  in plain words, Stockroom capstone details, PKR 14,000–28,000/month
+  pricing, all live server URLs, proofs, and the full issues register.
+  Source lives in this repo under `book/` (67 files).
 
 ## Monthly price (SETTLED — approved by the owner Dec 8, 2026)
 
