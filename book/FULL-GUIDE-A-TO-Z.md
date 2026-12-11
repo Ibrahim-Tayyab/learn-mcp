@@ -2145,7 +2145,7 @@ Step-21 placeholder audio (separate folder `step-21-placeholders/`): `demo-narra
 
 ### 4.4 Building and deploying this book — what went wrong
 
-This book itself is built from the guide by `book-site/build.py` and deployed by `deploy_book2.py` (GitHub Contents API) to the public repo `jackkaha/stockroom-mcp-book`, served by GitHub Pages at https://jackkaha.github.io/stockroom-mcp-book/. Everything that went wrong building and deploying it is recorded here, with its fix — including two items whose primary source could not be located in this pass, marked honestly as such.
+This book itself is built from the guide by `book-site/build.py` and deployed by `deploy_book2.py` (GitHub Contents API) to the public repo `jackkaha/stockroom-mcp-book`, served by GitHub Pages at https://ibrahim-tayyab.github.io/stockroom-mcp-book/. Everything that went wrong building and deploying it is recorded here, with its fix — including two items whose primary source could not be located in this pass, marked honestly as such.
 
 
 **Issues in this section — every issue with its fix (see also the [Complete Issues & Fixes Index](#5-complete-issues-fixes-index)):**

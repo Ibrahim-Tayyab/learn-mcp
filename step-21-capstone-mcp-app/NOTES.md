@@ -308,7 +308,7 @@ the staging deploy followed; see `RELEASE.md` for the release flow):
 
 ## Study book
 
-- **Live book:** https://jackkaha.github.io/stockroom-mcp-book/ — the
+- **Live book:** https://ibrahim-tayyab.github.io/stockroom-mcp-book/ — the
   complete study/learning book for this project: every step explained
   in plain words, Stockroom capstone details, PKR 14,000–28,000/month
   pricing, all live server URLs, proofs, and the full issues register.
