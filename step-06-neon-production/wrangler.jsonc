@@ -3,8 +3,15 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_id": "347533df-cd2d-4ff7-95b8-5fb0b3ae061e",
-			"database_name": "learn-mcp-step-06-auth",
+			// REUSED 2026-12-11: the step-06 D1 (347533df…) was deleted in
+			// the Dec 11 free-tier cleanup (10-database cap) and the
+			// authorize endpoint 500'd on the dead binding. The DB binding
+			// now points at the existing learn-mcp-step-05-auth D1, whose
+			// schema is identical (migration 0000 only, no ssoProvider in
+			// this step). No new database was created. Auth rows are
+			// shared with step 05 by design under the cap.
+			"database_id": "0354d9b0-5972-469b-a3e3-bb3ec9a09c85",
+			"database_name": "learn-mcp-step-05-auth",
 			"migrations_dir": "migrations"
 		}
 	],

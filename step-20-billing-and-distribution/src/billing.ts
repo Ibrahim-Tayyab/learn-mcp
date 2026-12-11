@@ -83,6 +83,22 @@ const SELECT_PLAN_SQL =
  * resolveTier creates the row as 'shared' with the default plan_id on
  * the first tool call, so this only ever happens on a brand-new
  * company. Returns null when Neon is not configured (offline tests).
+ *
+ * A branch WITHOUT the billing schema (migration 016: the plans table
+ * plus the plan columns on tenants) is also the Free plan, not a
+ * failure: this mirrors resolveTier's "does not exist" fallback for a
+ * missing migration 006. The step-21-capstone branch — which steps
+ * 17-20 share after the Dec 11 2026 Claude-connection fix, because
+ * their own Neon branches and Hyperdrive configs were deleted in the
+ * branch rotation — never had migration 016 applied (the capstone
+ * removed billing in its clean base), so without this fallback every
+ * tool call on step 20 is refused. The fallback is still a real
+ * limit, not unlimited: the Free plan's monthlyToolCalls (500) is
+ * enforced by checkPlanLimit through the CompanyUsage DO. And no
+ * company can actually be on a paid plan here — there is no Stripe
+ * account (Stripe does not support Pakistan), so no paid plan row
+ * could exist to be missed. Any other read failure still returns
+ * null, and the caller fails the tool closed.
  */
 export async function resolvePlan(
   env: unknown,
@@ -119,11 +135,29 @@ export async function resolvePlan(
             : PLANS[planId].priceCents,
       };
     });
-  } catch {
-    // A plan read that fails must not take the tool down with it — but
-    // it must not let the call through unlimited either. The caller
-    // (checkPlanLimit) treats a null plan as "Neon unavailable" and
-    // fails the tool closed with a clear error.
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes("does not exist")) {
+      // Billing schema not applied on this branch (migration 016
+      // missing: no plans table, or no plan columns on tenants).
+      // The company is on the Free plan — the same fallback the
+      // no-tenants-row branch above returns, and the same "does not
+      // exist" pattern resolveTier uses for a missing migration 006.
+      // Still a real limit (Free monthlyToolCalls, enforced by the
+      // CompanyUsage DO), never unlimited.
+      const free = PLANS.free;
+      return {
+        planId: free.id,
+        planName: free.name,
+        planStatus: "active" as const,
+        monthlyToolCalls: free.monthlyToolCalls,
+        priceCents: free.priceCents,
+      };
+    }
+    // Any other plan read failure must not take the tool down with
+    // it — but it must not let the call through unlimited either.
+    // The caller (checkPlanLimit) treats a null plan as "Neon
+    // unavailable" and fails the tool closed with a clear error.
     return null;
   }
 }

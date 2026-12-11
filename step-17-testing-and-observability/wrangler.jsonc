@@ -126,21 +126,23 @@
 			}
 		]
 	},
-	// Hyperdrive: config for the step-17 Neon branch (query caching
-	// OFF, connecting as stockroom_connector). Created AFTER the final
-	// phase-a run (Dec 6 ~01:47 PKT), so it holds the current connector
-	// password — each phase-a run rotates the role password and stales
-	// a config created earlier (step-16 lesson: the deployed Worker
-	// 500'd error 1101 until a fresh password + wrangler hyperdrive
-	// update). The retired step-16 config was deleted first (Hyperdrive
-	// free limit is 10 configs). Plus one config per dedicated
-	// enterprise database, bound as HYPERDRIVE_ENTERPRISE, per the
-	// Step 07 per-DB rule. The Worker reaches Neon only through
-	// Hyperdrive and holds no connection string.
+	// Hyperdrive: the step-17 Neon branch and its config were deleted
+	// in the step-18 branch rotation (Neon + Hyperdrive free limits
+	// are 10 each), so every authenticated /mcp call 500'd in
+	// resolveTier ("Hyperdrive config deleted" / "Connection
+	// terminated unexpectedly") — that is why Claude could connect
+	// (OAuth) but never list or call tools. Fixed Dec 11 2026 by
+	// reusing the LIVE step-21-capstone branch through the existing
+	// learn-mcp-step-21-staging config (caching OFF, stockroom_connector):
+	// no new database, no new Hyperdrive config, still 10/10 configs.
+	// Safe to share: every table is tenant-scoped by org_id with RLS,
+	// and the step-21 branch carries the full schema (step 21 runs
+	// this same tool set against it in Claude). The Worker reaches
+	// Neon only through Hyperdrive and holds no connection string.
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE",
-			"id": "2b8fd8a31d66488f8c2c2fbbdc6375bb"
+			"id": "b324d98225034b7cb977fb86569fc2a8"
 		}
 	],
 	// BETTER_AUTH_URL must be the live worker URL: without it the

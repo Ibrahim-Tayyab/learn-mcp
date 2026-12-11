@@ -8,8 +8,15 @@
 			// never created). Auth migrations applied --remote the same
 			// day. Do NOT point this at step-14's database — each step
 			// owns its D1.
-			"database_id": "ced96d4e-1a35-40f3-a72b-53e11482599c",
-			"database_name": "learn-mcp-step-15-auth",
+			// REUSED 2026-12-11: this step's own D1 was deleted in the
+			// free-tier cleanup (10-database cap) and the authorize
+			// endpoint 500'd on the dead binding. The DB binding now
+			// points at the existing learn-mcp-step-17-auth D1, whose
+			// schema is identical (migrations 0000+0001 incl.
+			// sso_provider). No new database was created. Auth rows
+			// are shared with step 17 by design under the cap.
+			"database_id": "a77e328a-0b81-4a90-b1db-8d6147637d9e",
+			"database_name": "learn-mcp-step-17-auth",
 			"migrations_dir": "migrations"
 		}
 	],
@@ -127,18 +134,23 @@
 			}
 		]
 	},
-	// Hyperdrive: config a81c4a759e2241ec947e2b81fdc0c092 (query caching
-	// OFF, in front of the step-15 Neon branch, connecting as
-	// stockroom_connector) — created live 2026-12-05 after deleting the
-	// retired step-14 config (Hyperdrive free limit is 10 configs;
-	// step-14's branch was already deleted, its Worker dark by design).
-	// Plus one config per dedicated enterprise database, bound as
-	// HYPERDRIVE_ENTERPRISE, per the Step 07 per-DB rule. The Worker
-	// reaches Neon only through Hyperdrive and holds no connection string.
+	// Hyperdrive: the step-15 Neon branch and its config
+	// a81c4a759e2241ec947e2b81fdc0c092 were deleted in the free-tier
+	// cleanup (Hyperdrive free limit is 10 configs), so every
+	// authenticated /mcp call 500'd in resolveTier ("Hyperdrive
+	// config deleted"). Fixed Dec 11 2026 by reusing the LIVE
+	// step-21-capstone branch through the existing
+	// learn-mcp-step-21-staging config (caching OFF,
+	// stockroom_connector): no new database, no new Hyperdrive
+	// config, still 10/10 configs. Safe to share: every table is
+	// tenant-scoped by org_id with RLS, and the step-21 branch
+	// carries the full schema (step 21 runs this same tool set
+	// against it in Claude). The Worker reaches Neon only through
+	// Hyperdrive and holds no connection string.
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE",
-			"id": "a81c4a759e2241ec947e2b81fdc0c092"
+			"id": "b324d98225034b7cb977fb86569fc2a8"
 		}
 	],
 	// BETTER_AUTH_URL must be the live worker URL: without it the

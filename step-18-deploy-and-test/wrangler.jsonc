@@ -227,9 +227,14 @@
 			"hyperdrive": [
 				{
 					"binding": "HYPERDRIVE",
-					// Created Dec 6 ~03:47 PKT after the final phase-a
-					// run, caching OFF, for Neon branch step-18.
-					"id": "f7d44fc1eb03436691c92a05928b8057"
+					// Fixed Dec 11 2026 (Claude connection): the step-18
+					// Hyperdrive config + Neon branch were deleted in the
+					// branch rotation, so every /mcp call 500'd in
+					// resolveTier. Reuses the LIVE step-21-capstone branch
+					// via the existing learn-mcp-step-21-staging config
+					// (caching OFF): no new database, no new config.
+					// Tenant-scoped by org_id with RLS, so sharing is safe.
+					"id": "b324d98225034b7cb977fb86569fc2a8"
 				}
 			],
 			"queues": {

@@ -6,8 +6,15 @@
 			// D1 learn-mcp-step-16-auth (created Dec 5, after deleting
 			// retired learn-mcp-step-06-auth — export saved in
 			// .d1-backups/learn-mcp-step-06-auth.sql).
-			"database_id": "a1a08fdc-9ce1-4358-91c4-20f807c07f14",
-			"database_name": "learn-mcp-step-16-auth",
+			// REUSED 2026-12-11: this step's own D1 was deleted in the
+			// free-tier cleanup (10-database cap) and the authorize
+			// endpoint 500'd on the dead binding. The DB binding now
+			// points at the existing learn-mcp-step-17-auth D1, whose
+			// schema is identical (migrations 0000+0001 incl.
+			// sso_provider). No new database was created. Auth rows
+			// are shared with step 17 by design under the cap.
+			"database_id": "a77e328a-0b81-4a90-b1db-8d6147637d9e",
+			"database_name": "learn-mcp-step-17-auth",
 			"migrations_dir": "migrations"
 		}
 	],
@@ -126,17 +133,23 @@
 			}
 		]
 	},
-	// Hyperdrive: config for the step-16 Neon branch (query caching
-	// OFF, connecting as stockroom_connector) — to be created live
-	// after deleting the retired step-15 config (Hyperdrive free
-	// limit is 10 configs). Plus one config per dedicated enterprise
-	// database, bound as HYPERDRIVE_ENTERPRISE, per the Step 07
-	// per-DB rule. The Worker reaches Neon only through Hyperdrive
-	// and holds no connection string.
+	// Hyperdrive: the step-16 Neon branch and its config
+	// d040347b4b4d45f19dde656db6ba454f were deleted in the free-tier
+	// cleanup (Hyperdrive free limit is 10 configs), so every
+	// authenticated /mcp call 500'd in resolveTier ("Hyperdrive
+	// config deleted"). Fixed Dec 11 2026 by reusing the LIVE
+	// step-21-capstone branch through the existing
+	// learn-mcp-step-21-staging config (caching OFF,
+	// stockroom_connector): no new database, no new Hyperdrive
+	// config, still 10/10 configs. Safe to share: every table is
+	// tenant-scoped by org_id with RLS, and the step-21 branch
+	// carries the full schema (step 21 runs this same tool set
+	// against it in Claude). The Worker reaches Neon only through
+	// Hyperdrive and holds no connection string.
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE",
-			"id": "d040347b4b4d45f19dde656db6ba454f"
+			"id": "b324d98225034b7cb977fb86569fc2a8"
 		}
 	],
 	// BETTER_AUTH_URL must be the live worker URL: without it the
