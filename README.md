@@ -351,15 +351,42 @@ The book's [Practise in a bootcamp](https://agentfactory.panaversity.org/how-to-
 
 ## Book / Full Guide A–Z (this submission)
 
-This fork also contains Carlo's own complete guide to the project as built
-here: [`book/`](book/) — *Full Guide A–Z: The FDE Hackathon Project
-(Stockroom MCP)*, 72,622 words, 7 chapters, 53 sections. It walks through
-every step (00–21), how each piece was tested and deployed live, every
-problem hit and how it was fixed, the client proposal and price, and the
-full 317-issue fixes index.
+> **📖 Read the book live: https://ibrahim-tayyab.github.io/stockroom-mcp-book/**
+> (published from the companion repo
+> [Ibrahim-Tayyab/stockroom-mcp-book](https://github.com/Ibrahim-Tayyab/stockroom-mcp-book)
+> via GitHub Pages)
 
-- **Read it:** open [`book/index.html`](book/index.html) in any browser
-  (no server needed).
+![Stockroom MCP book hero](book/assets/hero-light.png)
+
+This submission also contains Muhammad Ibrahim's own complete guide to
+the project as built here: [`book/`](book/) — *Full Guide A–Z: The FDE
+Hackathon Project (Stockroom MCP)*, 72,622 words, 7 chapters, 53
+sections.
+
+**What the book covers**
+
+- **Chapters 0–1:** how to read the guide; the core concept from zero —
+  MCP, MCP Apps, multi-tenancy, and the Stockroom client brief.
+- **Chapter 2:** every file and folder A to Z across steps 00–21.
+- **Chapter 3:** step-by-step breakdown of steps 00–21 — tool design,
+  resources/prompts, Better Auth/OAuth, Neon Postgres with row-level
+  security, pgvector semantic search, generative UI widgets, Skills
+  over MCP, Durable Objects, Queues, Workflows, Tasks, Events,
+  security hardening, testing/observability, deploy-and-test,
+  dashboard, billing/distribution, and the step-21
+  inventory/purchasing capstone for the UrbanNest Furniture client
+  brief — how each piece was tested and deployed live.
+- **Chapter 4:** challenges, edge cases and full history.
+- **Chapter 5:** complete issues & fixes index — 317 deduplicated
+  issues from 423 raw entries.
+- Client proposal and PKR pricing, genuine Claude/ChatGPT proof
+  screenshots, and current status/what's left.
+
+![Claude proof screenshot from the book](book/assets/claude-stock-check.png)
+
+- **Read it live:** https://ibrahim-tayyab.github.io/stockroom-mcp-book/
+- **Read it offline:** open [`book/index.html`](book/index.html) in any
+  browser (no server needed).
 - **Source:** [`book/FULL-GUIDE-A-TO-Z.md`](book/FULL-GUIDE-A-TO-Z.md).
 - **Rebuild it:** `cd book && python3 build.py` (Python 3, standard
   library only). It rewrites `index.html` from the guide and prints a
@@ -367,6 +394,41 @@ full 317-issue fixes index.
 - **Official submission repo:** https://github.com/Ibrahim-Tayyab/learn-mcp
 - **Live MCP server (step 21 staging):**
   https://learn-mcp-step-21-staging.caruseibu.workers.dev/mcp
+
+### Genuine mistakes we actually made
+
+Only real ones, from this project's own issue register and audits —
+nothing made up:
+
+1. **Step 02:** copying a step nested the folder and overwrote step
+   02's README with step 01's — restored from git. A shared
+   `notFoundError()` helper widened content `type` from the literal
+   `"text"` to `string`, breaking tool registration (TS2769) — fixed
+   with `as const`.
+2. **Step 06:** the Cloudflare token lacked Hyperdrive scope, so
+   Hyperdrive calls returned 403 until the permission was added.
+3. **Step 07:** `resolveTier` silently fell back to the shared tier on
+   *any* error (fail-open) — rewritten to fail closed.
+4. **Step 10:** skill digests were first returned as bare hex; the
+   extension silently dropped the skill from the list. The required
+   form is `sha256:` + 64 lowercase hex.
+5. **Step 16:** `requestState.verify` was passed in the wrong
+   `McpServer` constructor argument, so the hook was silently dropped
+   and every confirmation retry was refused.
+6. **Free-tier limits:** steps 18–21 production was not deployed
+   (Neon/Hyperdrive/D1 free-tier caps at 10/10); staging is live and
+   production was not faked by sharing the staging database. Shared
+   D1/Hyperdrive for some steps is documented as a deviation.
+7. **Submission identity:** this repo is public but `fork=false`,
+   while the form originally submitted the `jackkaha/learn-mcp` fork
+   — flagged in the Dec 20, 2026 audit to confirm/update before the
+   Jan 17, 2027 deadline.
+8. **Defences:** only clearly-labelled placeholder-voice reference
+   audio exists so far; the own-voice milestone defences (steps 4,
+   8, 10, 15, 18, 21) are still pending and pass/fail.
+9. **New upstream requirement missed at first:** `VERIFICATION.md`
+   for steps 17, 18 and 21 (added upstream Dec 18, 2026) was missing
+   in the Dec 20, 2026 audit.
 
 ## License
 
